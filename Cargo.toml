@@ -1,0 +1,67 @@
+[package]
+name = "rs-svg"
+description = "Powerful pure-Rust SVG toolkit with a safe, typed document system for parsing, lowering, transforms, and export"
+readme = "README.md"
+repository = "https://github.com/codixor/rs-svg"
+publish = ["crates-io"]
+include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/**", "/build.rs", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
+edition = "2024"
+rust-version = "1.100"
+license = "MIT AND (MIT OR Apache-2.0)"
+version = "0.1.0"
+
+[lib]
+name = "rs_svg"
+path = "src/lib.rs"
+
+[build-dependencies]
+lz4_flex = "0.14.2"
+rapidhash = "4.5.1"
+serde = { version = "1.0.229", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
+
+[dependencies]
+thiserror = "2.0.21"
+base64 = "0.23.1"
+flate2 = "1.1.11"
+html-escape = { version = "0.1.0", package = "rs-html" }
+serde = { version = "1.0.229", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
+lz4_flex = "0.14.2"
+rapidhash = "4.5.1"
+sha2 = "0.11.2"
+smallvec = { version = "1.16.6", default-features = false }
+lru = "0.19.2"
+zerocopy = { version = "0.8.66", default-features = false, features = ["derive"] }
+bytemuck = { version = "1.25.2", default-features = false, features = ["derive"] }
+geo = { version = "0.33.1", default-features = false, optional = true }
+resvg = { version = "0.50.0", optional = true }
+usvg = { version = "0.50.0", default-features = false, optional = true }
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "html_reports", "plotters"] }
+indoc = "2.0.8"
+
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+
+[features]
+default = []
+geo-hooks = ["dep:geo"]
+render = ["dep:resvg"]
+usvg-adapter = ["dep:usvg"]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rs-mmap = { version = "0.4.0", default-features = false, features = ["zerocopy-views"] }
+
+[[bench]]
+name = "icon_pack"
+harness = false
+
+[[test]]
+name = "render"
+required-features = ["render"]

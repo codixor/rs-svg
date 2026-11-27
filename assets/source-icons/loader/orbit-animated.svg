@@ -1,0 +1,52 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1024 1024"
+  width="256"
+  height="256"
+  fill="none"
+  role="img"
+  aria-label="Orbit loader"
+>
+  <!-- Track ring -->
+  <g class="anticon-loader-track">
+    <circle
+      cx="512"
+      cy="512"
+      r="384"
+      stroke="currentColor"
+      stroke-width="64"
+      opacity="0.28"
+    />
+  </g>
+
+  <!-- Orbiting dot (loops) -->
+  <g>
+    <!-- rotate around center -->
+    <animateTransform
+      attributeName="transform"
+      type="rotate"
+      from="0 512 512"
+      to="360 512 512"
+      dur="1100ms"
+      repeatCount="indefinite"
+    />
+
+    <!-- dot positioned on the right of center -->
+    <circle
+      cx="896"
+      cy="512"
+      r="98"
+      fill="currentColor"
+      opacity="0.95"
+    />
+
+    <!-- optional “pulse” for dot -->
+    <animate
+      attributeName="opacity"
+      dur="1100ms"
+      repeatCount="indefinite"
+      values="0.55;1;0.55"
+      keyTimes="0;0.5;1"
+    />
+  </g>
+</svg>

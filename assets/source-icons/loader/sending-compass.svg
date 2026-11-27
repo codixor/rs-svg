@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256" fill="none">
+  <!--
+    sending-animated (loop)
+    - Designed to work with currentColor
+    - Add class="anticon-loader-track" on the first group if you want track styling
+  -->
+
+  <!-- Track ring (optional styling via external class) -->
+  <g class="anticon-loader-track" opacity="0.35">
+    <circle cx="512" cy="512" r="360" stroke="currentColor" stroke-width="56" />
+  </g>
+
+  <!-- Dotted spinner arc -->
+  <g>
+    <circle
+      cx="512"
+      cy="512"
+      r="360"
+      stroke="currentColor"
+      stroke-width="56"
+      stroke-linecap="round"
+      stroke-dasharray="120 120"
+      opacity="0.95"
+      transform="rotate(-90 512 512)"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="-90 512 512"
+        to="270 512 512"
+        dur="1.05s"
+        repeatCount="indefinite"
+      />
+    </circle>
+  </g>
+
+  <!-- Paper plane (send icon) with subtle pulse -->
+  <g>
+    <!-- Plane body -->
+    <path
+      d="M176 512 L848 224 L640 832 L536 600 L176 512 Z"
+      fill="currentColor"
+      opacity="0.92"
+    >
+      <animate
+        attributeName="opacity"
+        values="0.82;0.98;0.82"
+        dur="1.05s"
+        repeatCount="indefinite"
+      />
+    </path>
+
+    <!-- Plane inner cut line -->
+    <path
+      d="M536 600 L848 224"
+      stroke="rgba(255,255,255,0.0)"
+      stroke-width="0"
+    />
+    <path
+      d="M536 600 L780 296"
+      stroke="currentColor"
+      stroke-width="36"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.28"
+    >
+      <animate
+        attributeName="opacity"
+        values="0.18;0.36;0.18"
+        dur="1.05s"
+        repeatCount="indefinite"
+      />
+    </path>
+
+    <!-- Jet trail dots moving forward -->
+    <g opacity="0.9">
+      <circle cx="300" cy="560" r="18" fill="currentColor">
+        <animate attributeName="cx" values="300;420;300" dur="1.05s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.15;0.9;0.15" dur="1.05s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="252" cy="584" r="14" fill="currentColor">
+        <animate attributeName="cx" values="252;380;252" dur="1.05s" begin="0.12s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.12;0.75;0.12" dur="1.05s" begin="0.12s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="214" cy="610" r="10" fill="currentColor">
+        <animate attributeName="cx" values="214;350;214" dur="1.05s" begin="0.24s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.10;0.65;0.10" dur="1.05s" begin="0.24s" repeatCount="indefinite" />
+      </circle>
+    </g>
+  </g>
+</svg>

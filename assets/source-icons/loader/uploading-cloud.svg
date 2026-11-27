@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256" fill="none">
+  <!--
+    uploading-cloud (loop)
+    - currentColor driven
+    - track group uses class anticon-loader-track (optional external CSS)
+  -->
+
+  <!-- Track ring -->
+  <g class="anticon-loader-track" opacity="0.32">
+    <circle cx="512" cy="512" r="392" stroke="currentColor" stroke-width="44" />
+  </g>
+
+  <!-- Spinning dashed arc -->
+  <g>
+    <circle
+      cx="512"
+      cy="512"
+      r="392"
+      stroke="currentColor"
+      stroke-width="44"
+      stroke-linecap="round"
+      stroke-dasharray="96 156"
+      opacity="0.9"
+      transform="rotate(-90 512 512)"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="-90 512 512"
+        to="270 512 512"
+        dur="1.25s"
+        repeatCount="indefinite"
+      />
+    </circle>
+  </g>
+
+  <!-- Cloud outline with soft pulse -->
+  <g opacity="0.95">
+    <path
+      d="M360 704
+         H716
+         C782 704 832 654 832 592
+         C832 536 792 490 740 478
+         C726 372 636 296 528 296
+         C438 296 360 350 326 430
+         C254 446 200 508 200 584
+         C200 652 254 704 360 704 Z"
+      stroke="currentColor"
+      stroke-width="52"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      opacity="0.9"
+    >
+      <animate
+        attributeName="opacity"
+        values="0.75;0.98;0.75"
+        dur="1.25s"
+        repeatCount="indefinite"
+      />
+    </path>
+  </g>
+
+  <!-- Upload arrow (bounce) -->
+  <g>
+    <!-- Stem -->
+    <path
+      d="M512 688 V468"
+      stroke="currentColor"
+      stroke-width="72"
+      stroke-linecap="round"
+      opacity="0.95"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="translate"
+        values="0 0; 0 -34; 0 0"
+        dur="1.0s"
+        repeatCount="indefinite"
+      />
+      <animate
+        attributeName="opacity"
+        values="0.75;1;0.75"
+        dur="1.0s"
+        repeatCount="indefinite"
+      />
+    </path>
+
+    <!-- Head -->
+    <path
+      d="M408 540 L512 436 L616 540"
+      stroke="currentColor"
+      stroke-width="72"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.95"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="translate"
+        values="0 0; 0 -34; 0 0"
+        dur="1.0s"
+        repeatCount="indefinite"
+      />
+      <animate
+        attributeName="opacity"
+        values="0.75;1;0.75"
+        dur="1.0s"
+        repeatCount="indefinite"
+      />
+    </path>
+
+    <!-- Small "uploading" dots under arrow -->
+    <g opacity="0.85">
+      <circle cx="458" cy="744" r="18" fill="currentColor">
+        <animate attributeName="opacity" values="0.2;0.95;0.2" dur="0.9s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="512" cy="744" r="18" fill="currentColor">
+        <animate attributeName="opacity" values="0.2;0.95;0.2" dur="0.9s" begin="0.12s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="566" cy="744" r="18" fill="currentColor">
+        <animate attributeName="opacity" values="0.2;0.95;0.2" dur="0.9s" begin="0.24s" repeatCount="indefinite" />
+      </circle>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,114 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1024 1024"
+  width="256"
+  height="256"
+  role="img"
+  aria-label="Connecting"
+>
+  <!-- Loop timing: 1400ms -->
+  <!-- Waves: opacity/scale ripple -->
+  <!-- Dot: pulse -->
+
+  <!-- Center dot -->
+  <circle cx="512" cy="760" r="56" fill="currentColor">
+    <animate
+      attributeName="opacity"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="0.25;1;0.25"
+      keyTimes="0;0.5;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+    <animate
+      attributeName="r"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="50;58;50"
+      keyTimes="0;0.5;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </circle>
+
+  <!-- Inner arc -->
+  <path
+    d="M 392 684 Q 512 584 632 684"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="72"
+    stroke-linecap="round"
+    opacity="0.85"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="0.15;0.9;0.15"
+      keyTimes="0;0.5;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+
+  <!-- Middle arc -->
+  <path
+    d="M 304 596 Q 512 420 720 596"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="72"
+    stroke-linecap="round"
+    opacity="0.55"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="0.08;0.7;0.08"
+      keyTimes="0.12;0.62;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+
+  <!-- Outer arc -->
+  <path
+    d="M 216 508 Q 512 256 808 508"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="72"
+    stroke-linecap="round"
+    opacity="0.35"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="0.04;0.55;0.04"
+      keyTimes="0.24;0.74;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+
+  <!-- Optional subtle "scan" line across the arcs -->
+  <path
+    d="M 200 540 H 824"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="36"
+    stroke-linecap="round"
+    opacity="0"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1400ms"
+      repeatCount="indefinite"
+      values="0;0.35;0"
+      keyTimes="0.30;0.45;0.60"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+</svg>

@@ -1,0 +1,16 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 256 256"
+  width="256"
+  height="256"
+  fill="none"
+  role="img"
+  aria-label="Progress bar loader"
+>
+  <g class="anticon-loader-track">
+    <rect x="16" y="112" width="224" height="32" rx="16" fill="currentColor" />
+  </g>
+  <g class="anticon-loader-progress-fill">
+    <rect x="16" y="112" width="224" height="32" rx="16" fill="currentColor" />
+  </g>
+</svg>

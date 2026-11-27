@@ -1,0 +1,54 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1024 1024"
+  width="256"
+  height="256"
+  fill="none"
+  role="img"
+  aria-label="Ring dash loader"
+>
+  <!-- faint track -->
+  <g class="anticon-loader-track">
+    <circle
+      cx="512"
+      cy="512"
+      r="360"
+      stroke="currentColor"
+      stroke-width="72"
+      opacity="0.22"
+    />
+  </g>
+
+  <!-- dashed ring (loops) -->
+  <g>
+    <animateTransform
+      attributeName="transform"
+      type="rotate"
+      from="0 512 512"
+      to="360 512 512"
+      dur="1100ms"
+      repeatCount="indefinite"
+    />
+
+    <circle
+      cx="512"
+      cy="512"
+      r="360"
+      stroke="currentColor"
+      stroke-width="72"
+      stroke-linecap="round"
+      stroke-dasharray="340 220"
+      opacity="0.95"
+      transform="rotate(-90 512 512)"
+    />
+
+    <!-- optional breathing -->
+    <animate
+      attributeName="opacity"
+      dur="1100ms"
+      repeatCount="indefinite"
+      values="0.55;1;0.55"
+      keyTimes="0;0.5;1"
+    />
+  </g>
+</svg>

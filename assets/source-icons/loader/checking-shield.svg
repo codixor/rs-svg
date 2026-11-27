@@ -1,0 +1,87 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1024 1024"
+  width="256"
+  height="256"
+  role="img"
+  aria-label="Checking"
+>
+  <!-- Loop timing: 1200ms -->
+  <!-- Shield + pulsing check + scanning line -->
+
+  <!-- Shield outline -->
+  <path
+    d="M512 96
+       L784 240
+       V496
+       C784 704 648 848 512 912
+       C376 848 240 704 240 496
+       V240
+       L512 96 Z"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="64"
+    stroke-linejoin="round"
+    opacity="0.55"
+  />
+
+  <!-- Pulsing check -->
+  <path
+    d="M368 520 L472 624 L688 408"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="84"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.25"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1200ms"
+      repeatCount="indefinite"
+      values="0.18;1;0.18"
+      keyTimes="0;0.5;1"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+
+  <!-- Scan line across shield -->
+  <path
+    d="M304 512 H720"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="44"
+    stroke-linecap="round"
+    opacity="0"
+  >
+    <animate
+      attributeName="opacity"
+      dur="1200ms"
+      repeatCount="indefinite"
+      values="0;0.65;0"
+      keyTimes="0.18;0.36;0.54"
+      calcMode="spline"
+      keySplines="0.2 0.8 0.2 1; 0.2 0.8 0.2 1"
+    />
+  </path>
+
+  <!-- Optional subtle glow ring (very low opacity) -->
+  <circle cx="512" cy="520" r="340" fill="none" stroke="currentColor" stroke-width="32" opacity="0.06">
+    <animateTransform
+      attributeName="transform"
+      type="rotate"
+      from="0 512 520"
+      to="360 512 520"
+      dur="2400ms"
+      repeatCount="indefinite"
+    />
+    <animate
+      attributeName="opacity"
+      dur="1200ms"
+      repeatCount="indefinite"
+      values="0.02;0.08;0.02"
+      keyTimes="0;0.5;1"
+    />
+  </circle>
+</svg>

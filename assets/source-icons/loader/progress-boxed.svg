@@ -1,0 +1,68 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1024 256"
+  width="256"
+  height="64"
+  fill="none"
+  role="img"
+  aria-label="Boxed progress loader"
+>
+  <defs>
+    <!-- 20 segments across a centered lane -->
+    <rect id="seg" x="0" y="110" width="35" height="35" rx="0" ry="0" />
+  </defs>
+
+  <!-- Track lane -->
+  <g class="anticon-loader-track">
+    <use href="#seg" x="96" fill="currentColor" />
+    <use href="#seg" x="137" fill="currentColor" />
+    <use href="#seg" x="178" fill="currentColor" />
+    <use href="#seg" x="219" fill="currentColor" />
+    <use href="#seg" x="260" fill="currentColor" />
+    <use href="#seg" x="301" fill="currentColor" />
+    <use href="#seg" x="342" fill="currentColor" />
+    <use href="#seg" x="383" fill="currentColor" />
+    <use href="#seg" x="424" fill="currentColor" />
+    <use href="#seg" x="465" fill="currentColor" />
+    <use href="#seg" x="506" fill="currentColor" />
+    <use href="#seg" x="547" fill="currentColor" />
+    <use href="#seg" x="588" fill="currentColor" />
+    <use href="#seg" x="629" fill="currentColor" />
+    <use href="#seg" x="670" fill="currentColor" />
+    <use href="#seg" x="711" fill="currentColor" />
+    <use href="#seg" x="752" fill="currentColor" />
+    <use href="#seg" x="793" fill="currentColor" />
+    <use href="#seg" x="834" fill="currentColor" />
+    <use href="#seg" x="875" fill="currentColor" />
+  </g>
+
+  <!-- Fill lane: scaled by CSS var in style/assets/ant-loader.css -->
+  <g class="anticon-loader-progress-fill">
+    <animate
+      attributeName="opacity"
+      values="0.70;1;0.70"
+      dur="1200ms"
+      repeatCount="indefinite"
+    />
+    <use href="#seg" x="96" fill="currentColor" />
+    <use href="#seg" x="137" fill="currentColor" />
+    <use href="#seg" x="178" fill="currentColor" />
+    <use href="#seg" x="219" fill="currentColor" />
+    <use href="#seg" x="260" fill="currentColor" />
+    <use href="#seg" x="301" fill="currentColor" />
+    <use href="#seg" x="342" fill="currentColor" />
+    <use href="#seg" x="383" fill="currentColor" />
+    <use href="#seg" x="424" fill="currentColor" />
+    <use href="#seg" x="465" fill="currentColor" />
+    <use href="#seg" x="506" fill="currentColor" />
+    <use href="#seg" x="547" fill="currentColor" />
+    <use href="#seg" x="588" fill="currentColor" />
+    <use href="#seg" x="629" fill="currentColor" />
+    <use href="#seg" x="670" fill="currentColor" />
+    <use href="#seg" x="711" fill="currentColor" />
+    <use href="#seg" x="752" fill="currentColor" />
+    <use href="#seg" x="793" fill="currentColor" />
+    <use href="#seg" x="834" fill="currentColor" />
+    <use href="#seg" x="875" fill="currentColor" />
+  </g>
+</svg>
