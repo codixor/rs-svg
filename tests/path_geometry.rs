@@ -61,3 +61,11 @@ fn path_bounds_follow_flattened_geometry() {
     assert_eq!(bounds.min, SvgPoint::new(2.0, 3.0));
     assert_eq!(bounds.max, SvgPoint::new(8.0, 9.0));
 }
+
+#[test]
+fn path_commands_require_operands_and_close_has_no_implicit_repeat() {
+    for input in ["M0 0 L", "M0 0 Z 1"] {
+        let path = rs_svg::SvgPathData::new(input).unwrap();
+        assert!(rs_svg::parse_path_commands(&path).is_err());
+    }
+}

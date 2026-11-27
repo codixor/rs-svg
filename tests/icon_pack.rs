@@ -7,7 +7,6 @@ use std::{
 use rs_svg::{
     IconGlyphMarkupCfg, IconGlyphVariant, IconLayerData, IconPackBuildCfg, IconPackRuntime,
     IconPackRuntimeCfg, build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
-    resolve_builtin_icon_glyph,
 };
 
 fn assert_close(left: f32, right: f32) {
@@ -254,8 +253,10 @@ fn asset_manifest_builds_real_pack() {
     assert_eq!(header.block_count, 106);
 }
 
+#[cfg(feature = "icons-outlined")]
 #[test]
 fn builtin_icon_runtime_resolves_known_ant_icons() {
+    use rs_svg::resolve_builtin_icon_glyph;
     let close = resolve_builtin_icon_glyph("close", IconGlyphVariant::Outlined)
         .expect("builtin close icon should resolve");
     let left = resolve_builtin_icon_glyph("left", IconGlyphVariant::Outlined)
@@ -403,12 +404,4 @@ fn mmap_runtime_from_opened_handle_resolves_real_asset_icon() {
     assert_eq!(runtime.cached_block_count(), 1);
 
     let _ = fs::remove_file(&path);
-}
-
-#[test]
-fn path_commands_require_operands_and_close_has_no_implicit_repeat() {
-    for input in ["M0 0 L", "M0 0 Z 1"] {
-        let path = rs_svg::SvgPathData::new(input).unwrap();
-        assert!(rs_svg::parse_path_commands(&path).is_err());
-    }
 }

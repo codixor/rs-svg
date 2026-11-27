@@ -13,7 +13,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4.13"
-rs-svg = { path = ".." }
+rs-svg = { path = "..", features = ["icon-pack"] }
 
 [[bin]]
 name = "parse"

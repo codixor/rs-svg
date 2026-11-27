@@ -4,24 +4,29 @@ Parse SVG paths, build typed documents, transform geometry, and export SVG marku
 
 ## Installation and input limits
 
-Install with `cargo add rs-svg` on Rust 1.100 or later. The optional `render` and `usvg-adapter` features ignore external image paths. The raster output limit is 16,777,216 pixels. Icon and SVG pack blocks support up to 16 MiB of uncompressed data each. SVG can carry active content. Supply trusted element names, attributes and URLs when exporting markup for a browser.
+Install with `cargo add rs-svg` on Rust 1.100 or later. The default build includes the SVG APIs and skips icon-pack generation. The optional `render` and `usvg-adapter` features ignore external image paths. The raster output limit is 16,777,216 pixels. Icon and SVG pack blocks support up to 16 MiB of uncompressed data each. SVG can carry active content. Supply trusted element names, attributes and URLs when exporting markup for a browser.
 
 ## Optional features
 
 | Feature | Capability |
 | --- | --- |
+| `icon-pack` | Build, load and render custom icon packs |
+| `icons-outlined`, `icons-filled`, `icons-twotone`, `icons-loader` | Embed only the selected families. Each enables `icon-pack` |
+| `icons` | Embed all four built-in families |
 | `geo-hooks` | Boolean operations and stroke expansion using `geo` |
 | `usvg-adapter` | Normalize SVG with `usvg` before parsing |
 | `render` | Rasterize a document and export pixels or PNG with `resvg` |
+
+To keep the complete icon catalog when upgrading from 0.1, run `cargo add rs-svg@0.2 --features icons`. For a smaller bundle, select individual families, for example `cargo add rs-svg@0.2 --features icons-outlined,icons-loader`. Select `icon-pack` alone when supplying your own manifest. The registry archive includes the source manifest for feature-enabled builds.
 
 ## Examples
 
 Small runnable examples are available for the icon pack/runtime path:
 
 - [`examples/resolve_builtin_icon.rs`](./examples/resolve_builtin_icon.rs)
-  - resolves a built-in icon glyph and prints SVG markup
+  - resolves a built-in icon glyph and prints SVG markup with `--features icons-outlined`
 - [`examples/resolve_manifest_icon.rs`](./examples/resolve_manifest_icon.rs)
-  - builds a tiny icon pack from manifest JSON bytes, resolves a glyph, and prints SVG markup
+  - builds a tiny icon pack from manifest JSON bytes, resolves a glyph, and prints SVG markup with `--features icon-pack`
 
 The same binary-pack shape is also available for page-sized SVG assets through
 `svg_pack`. It is intentionally generic: a consumer such as `rs-quran` can
@@ -33,7 +38,7 @@ packing assets into an LZ4-blocked `.bin` with runtime lookup by stable key.
 `rs-svg` keeps a small Criterion bench lane for the icon-pack path:
 
 ```bash
-cargo bench -p rs-svg --bench icon_pack -- --sample-size 20
+cargo bench -p rs-svg --features icon-pack --bench icon_pack -- --sample-size 20
 ```
 
 Or:

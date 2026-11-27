@@ -47,12 +47,14 @@ The crate is intentionally **pure helper logic**. It does not own a runtime, ren
 
 ## Feature flags
 
+Use `icon-pack` for custom icon manifests or `icons` for the complete built-in catalog. Individual families can be requested with `icons-outlined`, `icons-filled`, `icons-twotone` and `icons-loader`.
+
 ```toml
 [dependencies]
-rs-svg = "0.1"
+rs-svg = "0.2"
 
 # optional
-rs-svg = { version = "0.1", features = ["geo-hooks", "usvg-adapter"] }
+rs-svg = { version = "0.2", features = ["geo-hooks", "usvg-adapter"] }
 ```
 
 ### `geo-hooks`

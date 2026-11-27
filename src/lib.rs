@@ -34,6 +34,7 @@ pub mod artifact;
 pub mod document;
 pub mod export;
 pub mod geom;
+#[cfg(feature = "icon-pack")]
 pub mod icon_pack;
 pub mod lower;
 pub mod morph;
@@ -76,13 +77,21 @@ pub use geom::{
     SvgBounds, SvgNormalizeTransform, SvgPoint, SvgScaleMode, SvgSize, SvgViewBox,
     compute_normalize_transform, saturate_unit,
 };
+#[cfg(any(
+    feature = "icons-outlined",
+    feature = "icons-filled",
+    feature = "icons-twotone",
+    feature = "icons-loader"
+))]
+pub use icon_pack::resolve_builtin_icon_glyph;
+#[cfg(feature = "icon-pack")]
 pub use icon_pack::{
     IconAttrPair, IconGlyphMarkupCfg, IconGlyphVariant, IconLayerData, IconManifest,
     IconManifestIcon, IconManifestLayer, IconManifestNode, IconManifestPath, IconManifestStats,
     IconNodeArtifact, IconPackArtifact, IconPackBlockEntry, IconPackBuildCfg, IconPackError,
     IconPackHeader, IconPackLookupEntry, IconPackRuntime, IconPackRuntimeCfg, IconPathArtifact,
     PackedIconGlyph, PackedIconLayer, build_icon_pack_from_manifest,
-    build_icon_pack_from_manifest_bytes, render_packed_icon_markup, resolve_builtin_icon_glyph,
+    build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
 };
 pub use lower::{
     LoweredSvgArtifact, SvgLowerCfg, lower_morph_frame, lower_morph_frame_document, lower_path_set,

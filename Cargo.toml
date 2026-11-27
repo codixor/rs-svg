@@ -4,21 +4,21 @@ description = "Powerful pure-Rust SVG toolkit with a safe, typed document system
 readme = "README.md"
 repository = "https://github.com/codixor/rs-svg"
 publish = ["crates-io"]
-include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/**", "/build.rs", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
+include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/icon_manifest.json", "/build.rs", "/build/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
 edition = "2024"
 rust-version = "1.100"
 license = "MIT AND (MIT OR Apache-2.0)"
-version = "0.1.0"
+version = "0.2.0"
 
 [lib]
 name = "rs_svg"
 path = "src/lib.rs"
 
 [build-dependencies]
-lz4_flex = "0.14.2"
-rapidhash = "4.5.1"
-serde = { version = "1.0.229", default-features = false, features = ["derive", "std"] }
-serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
+lz4_flex = { version = "0.14.2", optional = true }
+rapidhash = { version = "4.5.1", optional = true }
+serde = { version = "1.0.229", default-features = false, features = ["derive", "std"], optional = true }
+serde_json = { version = "1.0.154", default-features = false, features = ["std"], optional = true }
 
 [dependencies]
 thiserror = "2.0.21"
@@ -51,6 +51,12 @@ pedantic = "warn"
 
 [features]
 default = []
+icon-pack = []
+icons = ["icons-outlined", "icons-filled", "icons-twotone", "icons-loader"]
+icons-outlined = ["icon-pack", "dep:lz4_flex", "dep:rapidhash", "dep:serde", "dep:serde_json"]
+icons-filled = ["icon-pack", "dep:lz4_flex", "dep:rapidhash", "dep:serde", "dep:serde_json"]
+icons-twotone = ["icon-pack", "dep:lz4_flex", "dep:rapidhash", "dep:serde", "dep:serde_json"]
+icons-loader = ["icon-pack", "dep:lz4_flex", "dep:rapidhash", "dep:serde", "dep:serde_json"]
 geo-hooks = ["dep:geo"]
 render = ["dep:resvg"]
 usvg-adapter = ["dep:usvg"]
@@ -61,7 +67,24 @@ rs-mmap = { version = "0.4.0", default-features = false, features = ["zerocopy-v
 [[bench]]
 name = "icon_pack"
 harness = false
+required-features = ["icon-pack"]
 
 [[test]]
 name = "render"
 required-features = ["render"]
+
+[[example]]
+name = "resolve_builtin_icon"
+required-features = ["icons-outlined"]
+
+[[example]]
+name = "resolve_manifest_icon"
+required-features = ["icon-pack"]
+
+[[test]]
+name = "icon_pack"
+required-features = ["icon-pack"]
+
+[[test]]
+name = "icon_pack_golden"
+required-features = ["icon-pack"]

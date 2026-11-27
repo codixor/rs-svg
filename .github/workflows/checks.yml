@@ -27,6 +27,13 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo nextest run --locked --workspace --all-features
       - run: cargo nextest run --locked --workspace --no-default-features
+      - name: Check custom packs, individual icon families and a mixed bundle
+        shell: bash
+        run: |
+          for features in icon-pack icons-outlined icons-filled icons-twotone icons-loader icons-outlined,icons-loader; do
+            cargo test --locked --no-default-features --features "$features" --test icon_families
+          done
+          cargo check --locked --no-default-features --features icon-pack --example resolve_manifest_icon
       - run: cargo test --locked --workspace --all-features --doc
       - run: cargo check --locked --workspace --all-features --benches
       - run: cargo test --locked --all-features --examples

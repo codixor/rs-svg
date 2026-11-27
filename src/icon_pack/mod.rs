@@ -1,11 +1,21 @@
 #[cfg(not(target_arch = "wasm32"))]
 use bytemuck::{Pod, Zeroable};
-use std::{
-    cmp::Ordering,
-    mem::size_of,
-    num::NonZeroUsize,
-    sync::{Arc, LazyLock, Mutex},
-};
+use std::{cmp::Ordering, mem::size_of, num::NonZeroUsize, sync::Arc};
+
+#[cfg(any(
+    feature = "icons-outlined",
+    feature = "icons-filled",
+    feature = "icons-twotone",
+    feature = "icons-loader"
+))]
+mod builtin;
+#[cfg(any(
+    feature = "icons-outlined",
+    feature = "icons-filled",
+    feature = "icons-twotone",
+    feature = "icons-loader"
+))]
+pub use builtin::resolve_builtin_icon_glyph;
 
 use html_escape::{encode_double_quoted_attribute_to_string, encode_text_to_string};
 use lru::LruCache;
@@ -24,8 +34,6 @@ const ICON_PACK_VERSION: u16 = 1;
 const ICON_PACK_CODEC_LZ4: u8 = 1;
 const ICON_PACK_PRIMARY_SECRETS: RapidSecrets = DEFAULT_RAPID_SECRETS;
 const ICON_PACK_GUARD_SECRETS: RapidSecrets = RapidSecrets::seed(0x9e37_79b9_7f4a_7c15);
-const BUILTIN_ICON_PACK_BYTES: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/builtin_icon_pack.bin"));
 
 #[derive(Clone, Copy, Debug, FromBytes, Immutable, IntoBytes, KnownLayout)]
 #[repr(C)]
@@ -971,31 +979,6 @@ pub fn build_icon_pack_from_manifest(
         lookup_len: lookup.len(),
         block_len: blocks.len(),
     })
-}
-
-static BUILTIN_ICON_RUNTIME: LazyLock<Result<Mutex<IconPackRuntime>, String>> =
-    LazyLock::new(|| {
-        let runtime = IconPackRuntime::from_bytes_with_cfg(
-            Arc::<[u8]>::from(BUILTIN_ICON_PACK_BYTES),
-            IconPackRuntimeCfg::new().with_block_cache_capacity(16),
-        )
-        .map_err(|error| error.to_string())?;
-        Ok(Mutex::new(runtime))
-    });
-
-pub fn resolve_builtin_icon_glyph(
-    name: &str,
-    variant: IconGlyphVariant,
-) -> Result<PackedIconGlyph, IconPackError> {
-    let runtime = match BUILTIN_ICON_RUNTIME.as_ref() {
-        Ok(runtime) => runtime,
-        Err(error) => return Err(IconPackError::BuiltinInit(error.clone())),
-    };
-    let mut runtime = match runtime.lock() {
-        Ok(guard) => guard,
-        Err(poisoned) => poisoned.into_inner(),
-    };
-    runtime.resolve_glyph(name, variant)
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

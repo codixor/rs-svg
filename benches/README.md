@@ -9,13 +9,13 @@ Current Criterion bench:
 Run it from the workspace root:
 
 ```bash
-cargo bench -p rs-svg --bench icon_pack -- --sample-size 20
+cargo bench -p rs-svg --features icon-pack --bench icon_pack -- --sample-size 20
 ```
 
 Or use the helper script:
 
 ```bash
-bash rs-svg/scripts/bench.sh
+bash scripts/bench.sh
 ```
 
 Notes:
