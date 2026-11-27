@@ -17,6 +17,14 @@ static BUILTIN_ICON_RUNTIME: LazyLock<Result<Mutex<IconPackRuntime>, String>> =
         Ok(Mutex::new(runtime))
     });
 
+/// Looks up a glyph in the icon families enabled at compile time.
+///
+/// Enable `icons` for the complete catalog or select individual `icons-*` features.
+///
+/// # Errors
+///
+/// Returns [`IconPackError::MissingIcon`] when the bundled catalog does not contain
+/// the requested name and variant. Pack initialization or decoding errors are propagated.
 pub fn resolve_builtin_icon_glyph(
     name: &str,
     variant: IconGlyphVariant,
