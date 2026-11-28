@@ -25,7 +25,9 @@ fn render_feature_rasterizes_diagram_documents() {
     assert!(
         image
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|pixel| pixel[..3] != [255; 3])
     );
 

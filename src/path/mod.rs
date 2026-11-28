@@ -74,20 +74,12 @@ impl SvgNodeMeta {
     }
 
     pub(crate) fn presentation_value(&self, property: &str) -> Option<&str> {
-        self.style
-            .as_deref()
-            .and_then(|style| {
-                simplecss::DeclarationTokenizer::from(style)
-                    .filter(|decl| decl.name.eq_ignore_ascii_case(property))
-                    .max_by_key(|decl| decl.important)
-                    .map(|decl| decl.value)
-            })
-            .or_else(|| {
-                self.attrs
-                    .iter()
-                    .find(|attr| attr.name == property)
-                    .map(|attr| attr.value.trim())
-            })
+        inline_style_value(self.style.as_deref(), property).or_else(|| {
+            self.attrs
+                .iter()
+                .find(|attr| attr.name == property)
+                .map(|attr| attr.value.trim())
+        })
     }
 
     pub fn parsed_transform(&self) -> Result<Option<SvgTransformList>, SvgError> {
@@ -106,6 +98,13 @@ impl SvgNodeMeta {
             self.attrs.push(SvgAttr::new(name, value));
         }
     }
+}
+
+pub(crate) fn inline_style_value<'a>(style: Option<&'a str>, property: &str) -> Option<&'a str> {
+    simplecss::DeclarationTokenizer::from(style?)
+        .filter(|decl| decl.name.eq_ignore_ascii_case(property))
+        .max_by_key(|decl| decl.important)
+        .map(|decl| decl.value)
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

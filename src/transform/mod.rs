@@ -191,6 +191,14 @@ pub fn parse_transform_list(raw: &str) -> Result<SvgTransformList, SvgError> {
             _ => return Err(SvgError::InvalidAttribute("transform")),
         };
         ops.push(op);
+        skip_ws(bytes, &mut i);
+        if bytes.get(i) == Some(&b',') {
+            i += 1;
+            skip_ws(bytes, &mut i);
+            if i == bytes.len() {
+                return Err(SvgError::InvalidTransformSyntax(i));
+            }
+        }
     }
 
     Ok(SvgTransformList::new(ops))

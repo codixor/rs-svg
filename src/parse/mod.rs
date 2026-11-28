@@ -1,3 +1,6 @@
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
 use crate::{
     SvgAffine, SvgArtifact, SvgAttr, SvgError, SvgNodeMeta, SvgPathArtifact, SvgPathData,
     SvgPathId, SvgPathSet, SvgPathWriteCfg, SvgPoint, SvgSize, SvgViewBox, emit_polyline_path_data,
@@ -74,7 +77,7 @@ pub fn parse_svg(source: SvgArtifact, cfg: SvgParseCfg) -> Result<ParsedSvgArtif
     let document = roxmltree::Document::parse(source.markup.as_str())
         .map_err(|_| SvgError::InvalidAttribute("SVG XML"))?;
     let root = document.root_element();
-    if root.tag_name().name() != "svg" || !is_svg_element(root) {
+    if root.tag_name().name() != "svg" || !is_svg_element(root, true) {
         return Err(SvgError::MissingSvgRoot);
     }
     let parsed_view_box = root
@@ -137,11 +140,11 @@ impl Element<'_, '_> {
     }
 }
 
-fn is_svg_element(node: roxmltree::Node<'_, '_>) -> bool {
-    matches!(
-        node.tag_name().namespace(),
-        None | Some("http://www.w3.org/2000/svg")
-    )
+fn is_svg_element(node: roxmltree::Node<'_, '_>, allow_unqualified: bool) -> bool {
+    match node.tag_name().namespace() {
+        Some(namespace) => namespace == "http://www.w3.org/2000/svg",
+        None => allow_unqualified,
+    }
 }
 
 fn combined(parent: Option<SvgAffine>, child: Option<SvgAffine>) -> Option<SvgAffine> {
@@ -151,15 +154,95 @@ fn combined(parent: Option<SvgAffine>, child: Option<SvgAffine>) -> Option<SvgAf
     }
 }
 
+// Inherited SVG paint properties carried by standalone geometry. Group opacity,
+// filters and clipping apply to composited groups and cannot be copied to each path.
+const INHERITED_PAINT: &[&str] = &[
+    "color",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "paint-order",
+    "stroke",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-width",
+];
+
+type Paint<'a> = Rc<BTreeMap<&'static str, &'a str>>;
+
+fn container_paint<'a>(mut parent: Paint<'a>, node: roxmltree::Node<'a, '_>) -> Paint<'a> {
+    for &key in INHERITED_PAINT {
+        let value = crate::path::inline_style_value(node.attribute("style"), key)
+            .or_else(|| node.attribute(key).map(str::trim));
+        if let Some(value) = value {
+            if value.eq_ignore_ascii_case("initial") {
+                Rc::make_mut(&mut parent).remove(key);
+            } else if !inherits(value) {
+                Rc::make_mut(&mut parent).insert(key, value);
+            }
+        }
+    }
+    parent
+}
+
+fn inherits(value: &str) -> bool {
+    value.eq_ignore_ascii_case("inherit") || value.eq_ignore_ascii_case("unset")
+}
+
+fn apply_inherited_paint(meta: &mut SvgNodeMeta, parent: &Paint<'_>) {
+    let mut resolved_keywords = Vec::new();
+    for &key in INHERITED_PAINT {
+        let local = meta.presentation_value(key);
+        let value = match local {
+            None => parent.get(key).copied(),
+            Some(v) if inherits(v) => parent.get(key).copied(),
+            Some(v) if v.eq_ignore_ascii_case("initial") => None,
+            Some(_) => continue,
+        };
+        if local.is_some() {
+            // The detached path no longer has its source parent. Remove explicit
+            // CSS-wide keywords so the resolved presentation attribute takes effect.
+            if crate::path::inline_style_value(meta.style.as_deref(), key).is_some() {
+                resolved_keywords.push(key);
+            }
+            meta.attrs.retain(|attr| attr.name != key);
+        }
+        if let Some(value) = value {
+            meta.set_attr(key, value);
+        }
+    }
+    if !resolved_keywords.is_empty()
+        && let Some(style) = &meta.style
+    {
+        use std::fmt::Write;
+        let mut retained = String::new();
+        for decl in simplecss::DeclarationTokenizer::from(style.as_str()) {
+            if !resolved_keywords
+                .iter()
+                .any(|key| decl.name.eq_ignore_ascii_case(key))
+            {
+                let important = if decl.important { " !important" } else { "" };
+                let _ = write!(retained, "{}:{}{important};", decl.name, decl.value);
+            }
+        }
+        meta.style = (!retained.is_empty()).then_some(retained);
+    }
+}
+
 fn collect_paths(
     root: roxmltree::Node<'_, '_>,
     viewport: Option<SvgSize>,
     cfg: SvgParseCfg,
 ) -> Result<Vec<SvgPathArtifact>, SvgError> {
     let mut paths = Vec::new();
-    let mut pending = vec![(root, None, viewport)];
-    while let Some((node, parent_transform, viewport)) = pending.pop() {
-        if !is_svg_element(node) {
+    let allow_unqualified = root.tag_name().namespace().is_none();
+    let mut pending = vec![(root, None, viewport, Paint::default())];
+    while let Some((node, parent_transform, viewport, parent_paint)) = pending.pop() {
+        if !is_svg_element(node, allow_unqualified) {
             continue;
         }
         let tag = Element { node, viewport };
@@ -177,15 +260,16 @@ fn collect_paths(
                 transform = combined(transform, Some(nested));
                 child_viewport = coordinates;
             }
+            let paint = container_paint(parent_paint, node);
             pending.extend(
                 node.children()
                     .rev()
                     .filter(roxmltree::Node::is_element)
-                    .map(|n| (n, transform, child_viewport)),
+                    .map(|n| (n, transform, child_viewport, Rc::clone(&paint))),
             );
             continue;
         }
-        let path = match name {
+        let mut path = match name {
             "path" => parse_path_tag(tag, cfg)?,
             _ if !cfg.include_basic_shapes => continue,
             "line" => parse_line_tag(tag)?,
@@ -195,6 +279,7 @@ fn collect_paths(
             "ellipse" => parse_ellipse_tag(tag)?,
             _ => continue,
         };
+        apply_inherited_paint(&mut path.meta, &parent_paint);
         paths.push(apply_transform(path, parent_transform, cfg)?);
     }
     Ok(paths)

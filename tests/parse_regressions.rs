@@ -21,7 +21,8 @@ fn paint_order_and_xml_boundaries_survive_extraction() {
       <!-- <path d="M0 0 L1 1"/> --><s:defs><s:path d="M0 0 L2 2"/></s:defs>
       <s:rect id="background" width="4" height="5"/>
       <s:g><s:path data-label="right > left" id="line" d="M0 0 L2 2"/></s:g>
-      <other:circle r="1"/><s:circle id="foreground" r="1"/>
+      <other:circle r="1"/><g xmlns=""><path id="foreign" d="M7 7"/></g>
+      <path id="unqualified" d="M3 3"/><s:circle id="foreground" r="1"/>
     </s:svg>"#;
     let parsed = parse(svg, SvgParseCfg::default()).unwrap();
     let ids: Vec<_> = parsed
@@ -34,6 +35,95 @@ fn paint_order_and_xml_boundaries_survive_extraction() {
     let paths_only = parse(svg, SvgParseCfg::default().with_basic_shapes(false)).unwrap();
     assert_eq!(paths_only.paths.len(), 1);
     assert!(parse("<svg><path d='M0 0'/></g>", SvgParseCfg::default()).is_err());
+}
+
+#[test]
+fn comma_separated_transforms_preserve_svg_composition_through_lowering() {
+    let transform = "translate(10 0), scale(2)";
+    let svg = format!(r#"<svg><path d="M1 1 H3 V3 Z" transform="{transform}"/></svg>"#);
+    assert_eq!(
+        parse_transform_list(transform)
+            .unwrap()
+            .to_affine()
+            .apply(SvgPoint::new(1.0, 1.0)),
+        SvgPoint::new(12.0, 2.0)
+    );
+    for flatten in [false, true] {
+        let parsed = parse(
+            &svg,
+            SvgParseCfg::default().with_flattened_transforms(flatten),
+        )
+        .unwrap();
+        let lowered = lower_path_set(&parsed.paths, SvgLowerCfg::default()).unwrap();
+        let xml = roxmltree::Document::parse(&lowered.markup).unwrap();
+        let root = xml.root_element();
+        assert_eq!(root.attribute("viewBox"), Some("12 2 4 4"));
+        assert_eq!(
+            root.first_element_child().unwrap().attribute("transform"),
+            (!flatten).then_some(transform)
+        );
+    }
+    for malformed in [",scale(2)", "scale(2),", "scale(2),,scale(2)"] {
+        assert!(parse_transform_list(malformed).is_err());
+    }
+}
+
+#[test]
+fn stroke_properties_survive_group_extraction_and_size_the_lowered_viewport() {
+    let svg = r#"<svg stroke="red" stroke-width="20"><g style="stroke-width:4 !important">
+      <g stroke="blue"><path d="M0 0 H10" style="stroke:inherit; fill:none"/></g>
+      <path d="M0 10 H10" stroke-width="8" style="stroke-width:2"/>
+      <path d="M0 20 H10" stroke="initial"/>
+    </g></svg>"#;
+    let parsed = parse(svg, SvgParseCfg::default()).unwrap();
+    let lowered = lower_path_set(&parsed.paths, SvgLowerCfg::default()).unwrap();
+    let xml = roxmltree::Document::parse(&lowered.markup).unwrap();
+    let root = xml.root_element();
+    assert_eq!(root.attribute("viewBox"), Some("-2 -2 14 22"));
+    let paths: Vec<_> = root
+        .children()
+        .filter(roxmltree::Node::is_element)
+        .collect();
+    assert_eq!(paths[0].attribute("stroke"), Some("blue"));
+    assert_eq!(paths[0].attribute("stroke-width"), Some("4"));
+    assert!(paths[0].attribute("style").unwrap().contains("fill:none"));
+    assert_eq!(paths[1].attribute("stroke"), Some("red"));
+    assert_eq!(paths[1].attribute("style"), Some("stroke-width:2"));
+    assert_eq!(paths[2].attribute("stroke"), None);
+}
+
+#[cfg(feature = "geo-hooks")]
+#[test]
+fn boolean_geometry_respects_inherited_and_overridden_fill_rules() {
+    use rs_svg::{SvgBooleanCfg, SvgBooleanOp, boolean_path_sets};
+
+    let probe = parse(
+        "<svg><rect x='4' y='4' width='2' height='2'/></svg>",
+        SvgParseCfg::default(),
+    )
+    .unwrap();
+    for (local, covers_center) in [
+        ("", false),
+        ("style='fill-rule:unset'", false),
+        ("fill-rule='nonzero'", true),
+        ("fill-rule='evenodd' style='fill-rule:nonzero'", true),
+    ] {
+        let svg = format!(
+            r#"<svg fill-rule="nonzero"><g fill-rule="nonzero" style="fill-rule:evenodd !important"><g><path {local} d="M0 0H10V10H0Z M2 2H8V8H2Z"/></g></g></svg>"#
+        );
+        let shape = parse(&svg, SvgParseCfg::default()).unwrap();
+        let clipped = boolean_path_sets(
+            &shape.paths,
+            &probe.paths,
+            SvgBooleanOp::Intersection,
+            SvgBooleanCfg::default(),
+        );
+        if covers_center {
+            assert_eq!(clipped.unwrap().len(), 1);
+        } else {
+            assert!(matches!(clipped, Err(SvgError::EmptyPathSet)));
+        }
+    }
 }
 
 #[test]
