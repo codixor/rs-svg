@@ -115,7 +115,14 @@ fn authored_arc_and_shorthand_paths_can_be_exported_and_transformed() {
     assert!(output.markup.contains(raw));
     let rewritten =
         lower_path_set(&set, SvgLowerCfg::default().with_rewritten_path_data(true)).unwrap();
-    assert_ne!(rewritten.paths.as_slice()[0].data.as_str(), raw);
+    let xml = roxmltree::Document::parse(&rewritten.markup).unwrap();
+    let data = xml
+        .root_element()
+        .first_element_child()
+        .unwrap()
+        .attribute("d")
+        .unwrap();
+    assert!(data.contains('C') && !data.contains('A'));
     let d = SvgPathData::new("M0 0 q1 2 2 0 t2 0 c1 2 2 2 3 0 s2 -2 3 0 a2 2 0 0 1 4 0").unwrap();
     let commands = parse_path_commands(&d).unwrap();
     assert_eq!(

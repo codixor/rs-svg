@@ -401,7 +401,7 @@ pub(crate) fn resolve_length(
     name: &'static str,
     viewport: Option<SvgSize>,
 ) -> Result<f32, SvgError> {
-    use svgtypes::LengthUnit::*;
+    use svgtypes::LengthUnit::{Cm, Em, Ex, In, Mm, None, Pc, Percent, Pt, Px};
     let error = || SvgError::InvalidAttribute(name);
     let raw = raw.trim();
     // Q is a quarter of a millimetre, introduced after the SVG 1.1 units.
