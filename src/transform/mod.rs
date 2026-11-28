@@ -106,7 +106,8 @@ impl SvgTransformList {
     pub fn to_affine(&self) -> SvgAffine {
         let mut out = SvgAffine::identity();
         for op in &self.0 {
-            out = out.then(op.to_affine());
+            // SVG post-multiplies each new operation into the current matrix.
+            out = op.to_affine().then(out);
         }
         out
     }

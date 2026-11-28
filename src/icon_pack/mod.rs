@@ -17,6 +17,7 @@ mod builtin;
 ))]
 pub use builtin::resolve_builtin_icon_glyph;
 
+use crate::pack_format::{check_icon_node_depth, next_block_offset};
 use html_escape::{encode_double_quoted_attribute_to_string, encode_text_to_string};
 use lru::LruCache;
 use lz4_flex::block::{compress, decompress_into};
@@ -943,10 +944,11 @@ pub fn build_icon_pack_from_manifest(
     let block_bytes_len = blocks.len() * size_of::<RawIconPackBlockEntry>();
     let payload_offset = block_index_offset + block_bytes_len as u64;
 
-    let mut running_payload_offset = 0u32;
+    let mut running_payload_offset = 0u64;
     for block in &mut blocks {
-        block.compressed_offset = running_payload_offset;
-        running_payload_offset = running_payload_offset.saturating_add(block.compressed_len);
+        block.compressed_offset =
+            next_block_offset(&mut running_payload_offset, block.compressed_len)
+                .map_err(|_| IconPackError::OutOfRange)?;
     }
 
     let header = IconPackHeader {
@@ -959,9 +961,9 @@ pub fn build_icon_pack_from_manifest(
         payload_offset,
     };
 
-    let mut bytes = Vec::with_capacity(
-        header_len + lookup_bytes_len + block_bytes_len + running_payload_offset as usize,
-    );
+    let capacity = usize::try_from(payload_offset + running_payload_offset)
+        .map_err(|_| IconPackError::OutOfRange)?;
+    let mut bytes = Vec::with_capacity(capacity);
     encode_header(&header, &mut bytes);
     for entry in &lookup {
         encode_lookup_entry(entry, &mut bytes);
@@ -1058,7 +1060,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
             } else {
                 let mut nodes = SmallVec::<[IconNodeArtifact; 2]>::new();
                 for node in &layer.nodes {
-                    nodes.push(convert_node(node));
+                    nodes.push(convert_node(node, 0)?);
                 }
                 IconLayerData::Nodes(nodes)
             };
@@ -1180,8 +1182,10 @@ fn normalize_svg_attr_name(name: &str) -> &str {
         "ariaLabel" => "aria-label",
         "ariaHidden" => "aria-hidden",
         "className" => "class",
-        "clipPathUnits" => "clipPathUnits",
+        "clipPath" => "clip-path",
         "clipRule" => "clip-rule",
+        "colorInterpolationFilters" => "color-interpolation-filters",
+        "fillOpacity" => "fill-opacity",
         "fillRule" => "fill-rule",
         "fontSize" => "font-size",
         "stopColor" => "stop-color",
@@ -1190,6 +1194,7 @@ fn normalize_svg_attr_name(name: &str) -> &str {
         "strokeDashoffset" => "stroke-dashoffset",
         "strokeLinecap" => "stroke-linecap",
         "strokeLinejoin" => "stroke-linejoin",
+        "strokeOpacity" => "stroke-opacity",
         "strokeWidth" => "stroke-width",
         "tabIndex" => "tabindex",
         "textAnchor" => "text-anchor",
@@ -1207,17 +1212,18 @@ fn hash_icon_name_guard(name: &str) -> u32 {
     u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
-fn convert_node(node: &IconManifestNode) -> IconNodeArtifact {
+fn convert_node(node: &IconManifestNode, depth: usize) -> Result<IconNodeArtifact, IconPackError> {
+    check_icon_node_depth(depth).map_err(IconPackError::InvalidManifest)?;
     let mut children = Vec::new();
     for child in &node.children {
-        children.push(convert_node(child));
+        children.push(convert_node(child, depth + 1)?);
     }
-    IconNodeArtifact {
+    Ok(IconNodeArtifact {
         tag: node.tag.clone(),
         attrs: map_to_attr_pairs(&node.attrs),
         children,
         text: node.text.clone(),
-    }
+    })
 }
 
 fn map_to_attr_pairs(
@@ -1474,7 +1480,7 @@ fn encode_packed_icon(icon: &PackedIconGlyph) -> Result<Vec<u8>, IconPackError> 
                 out.push(1);
                 encode_u16(checked_u16(nodes.len(), "node count")?, &mut out);
                 for node in nodes {
-                    encode_node(node, &mut out)?;
+                    encode_node(node, &mut out, 0)?;
                 }
             }
         }
@@ -1547,7 +1553,12 @@ fn decode_packed_icon(bytes: &[u8]) -> Result<PackedIconGlyph, IconPackError> {
     })
 }
 
-fn encode_node(node: &IconNodeArtifact, out: &mut Vec<u8>) -> Result<(), IconPackError> {
+fn encode_node(
+    node: &IconNodeArtifact,
+    out: &mut Vec<u8>,
+    depth: usize,
+) -> Result<(), IconPackError> {
+    check_icon_node_depth(depth).map_err(IconPackError::InvalidManifest)?;
     encode_string(&node.tag, out)?;
     let mut flags = 0u8;
     if node.text.is_some() {
@@ -1560,7 +1571,7 @@ fn encode_node(node: &IconNodeArtifact, out: &mut Vec<u8>) -> Result<(), IconPac
     }
     encode_u16(checked_u16(node.children.len(), "child node count")?, out);
     for child in &node.children {
-        encode_node(child, out)?;
+        encode_node(child, out, depth + 1)?;
     }
     Ok(())
 }
@@ -1570,11 +1581,7 @@ fn decode_node(
     cursor: &mut usize,
     depth: usize,
 ) -> Result<IconNodeArtifact, IconPackError> {
-    if depth >= 64 {
-        return Err(IconPackError::BlockDecode(
-            "icon tree exceeds 64 levels".into(),
-        ));
-    }
+    check_icon_node_depth(depth).map_err(|reason| IconPackError::BlockDecode(reason.into()))?;
     let tag = decode_string(bytes, cursor)?;
     let flags = read_u8(bytes, cursor)?;
     let attrs = decode_attr_pairs(bytes, cursor)?;

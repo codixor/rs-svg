@@ -58,6 +58,7 @@ pub mod geo_hooks;
 pub mod usvg_adapter;
 
 mod error;
+mod pack_format;
 
 pub use animation::{SvgAnimation, SvgAnimationKind, SvgAnimationRepeat};
 pub use artifact::{SvgArtifact, SvgMarkup, SvgSourceName};
@@ -120,8 +121,9 @@ pub use presets::{
 };
 #[cfg(feature = "render")]
 pub use render::{
-    SvgRenderCfg, SvgRenderColor, SvgRenderedImage, render_svg_artifact,
-    render_svg_artifact_to_png, render_svg_document, render_svg_document_to_png,
+    SvgFontDatabase, SvgRenderCfg, SvgRenderColor, SvgRenderedImage, render_svg_artifact,
+    render_svg_artifact_to_png, render_svg_artifact_with_fonts, render_svg_document,
+    render_svg_document_to_png,
 };
 pub use svg_pack::{
     PackedSvgAsset, SvgPackArtifact, SvgPackAyahRef, SvgPackBlockEntry, SvgPackBuildCfg,

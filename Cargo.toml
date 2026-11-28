@@ -4,7 +4,7 @@ description = "Powerful pure-Rust SVG toolkit with a safe, typed document system
 readme = "README.md"
 repository = "https://github.com/codixor/rs-svg"
 publish = ["crates-io"]
-include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/icon_manifest.json", "/build.rs", "/build/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
+include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/icon_manifest.json", "/assets/source-icons/loader/progress-neo.svg", "/assets/source-icons/loader/liquid-blob.svg", "/build.rs", "/build/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
 edition = "2024"
 rust-version = "1.100"
 license = "MIT AND (MIT OR Apache-2.0)"
@@ -24,6 +24,10 @@ serde = { version = "1.0.229", default-features = false, features = ["derive", "
 serde_json = { version = "1.0.154", default-features = false, features = ["std"], optional = true }
 
 [dependencies]
+roxmltree = "0.21.2"
+simplecss = "0.2.2"
+svgtypes = "0.16.2"
+kurbo = "0.13.1"
 thiserror = "2.0.21"
 base64 = "0.23.1"
 flate2 = "1.1.11"

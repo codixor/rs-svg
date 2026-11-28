@@ -82,6 +82,14 @@ pub fn lower_document(
     doc: &SvgDocument,
     cfg: SvgDocumentWriteCfg,
 ) -> Result<LoweredSvgDocumentArtifact, SvgError> {
+    write_document(doc, cfg, true)
+}
+
+pub(crate) fn write_document(
+    doc: &SvgDocument,
+    cfg: SvgDocumentWriteCfg,
+    rewrite_paths: bool,
+) -> Result<LoweredSvgDocumentArtifact, SvgError> {
     let mut markup = String::new();
     markup.push_str("<svg");
     if doc.include_xmlns {
@@ -121,12 +129,12 @@ pub fn lower_document(
 
     if has_defs(&doc.defs) {
         markup.push_str("<defs>");
-        emit_defs(&mut markup, &doc.defs, cfg)?;
+        emit_defs(&mut markup, &doc.defs, cfg, rewrite_paths)?;
         markup.push_str("</defs>");
     }
 
     for node in &doc.nodes {
-        emit_node(&mut markup, node, cfg)?;
+        emit_node(&mut markup, node, cfg, rewrite_paths)?;
     }
     markup.push_str("</svg>");
 
@@ -150,7 +158,12 @@ fn has_defs(defs: &SvgDefs) -> bool {
         && defs.symbols.is_empty())
 }
 
-fn emit_defs(out: &mut String, defs: &SvgDefs, cfg: SvgDocumentWriteCfg) -> Result<(), SvgError> {
+fn emit_defs(
+    out: &mut String,
+    defs: &SvgDefs,
+    cfg: SvgDocumentWriteCfg,
+    rewrite_paths: bool,
+) -> Result<(), SvgError> {
     for gradient in &defs.linear_gradients {
         out.push_str("<linearGradient");
         push_attr(out, "id", Some(&gradient.id));
@@ -265,7 +278,7 @@ fn emit_defs(out: &mut String, defs: &SvgDefs, cfg: SvgDocumentWriteCfg) -> Resu
         }
         out.push('>');
         for node in &symbol.nodes {
-            emit_node(out, node, cfg)?;
+            emit_node(out, node, cfg, rewrite_paths)?;
         }
         out.push_str("</symbol>");
     }
@@ -295,21 +308,22 @@ fn emit_node(
     out: &mut String,
     node: &SvgDocumentNode,
     cfg: SvgDocumentWriteCfg,
+    rewrite_paths: bool,
 ) -> Result<(), SvgError> {
     match node {
-        SvgDocumentNode::Path(path) => emit_path(out, path, cfg),
+        SvgDocumentNode::Path(path) => emit_path(out, path, cfg, rewrite_paths),
         SvgDocumentNode::Group(group) => {
             out.push_str("<g");
             push_style(out, &group.style);
             out.push('>');
             emit_animations(out, &group.style.animations);
             for child in &group.children {
-                emit_node(out, child, cfg)?;
+                emit_node(out, child, cfg, rewrite_paths)?;
             }
             out.push_str("</g>");
             Ok(())
         }
-        SvgDocumentNode::Link(node) => emit_link(out, node, cfg),
+        SvgDocumentNode::Link(node) => emit_link(out, node, cfg, rewrite_paths),
         SvgDocumentNode::Use(node) => {
             out.push_str("<use");
             push_attr(out, "href", Some(&node.href));
@@ -352,6 +366,7 @@ fn emit_link(
     out: &mut String,
     node: &SvgLinkNode,
     cfg: SvgDocumentWriteCfg,
+    rewrite_paths: bool,
 ) -> Result<(), SvgError> {
     out.push_str("<a");
     push_attr(out, "href", Some(&node.href));
@@ -364,7 +379,7 @@ fn emit_link(
     out.push('>');
     emit_animations(out, &node.style.animations);
     for child in &node.children {
-        emit_node(out, child, cfg)?;
+        emit_node(out, child, cfg, rewrite_paths)?;
     }
     out.push_str("</a>");
     Ok(())
@@ -374,6 +389,7 @@ fn emit_path(
     out: &mut String,
     path: &SvgPathArtifact,
     cfg: SvgDocumentWriteCfg,
+    rewrite_paths: bool,
 ) -> Result<(), SvgError> {
     out.push_str("<path");
     if let Some(id) = &path.id {
@@ -400,7 +416,9 @@ fn emit_path(
     for attr in &path.meta.attrs {
         push_attr(out, &attr.name, Some(&attr.value));
     }
-    data = rewrite_path_data(&data, cfg.path_write)?;
+    if rewrite_paths {
+        data = rewrite_path_data(&data, cfg.path_write)?;
+    }
     push_attr(out, "d", Some(data.as_str()));
     out.push_str("/>");
     Ok(())

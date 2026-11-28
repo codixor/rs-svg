@@ -42,59 +42,59 @@ impl Default for SvgCompressionCfg {
 }
 
 #[must_use]
+/// Removes XML comments and structural indentation according to `cfg`. If the
+/// input cannot be parsed as a standalone XML document, returns it unchanged.
 pub fn minify_svg(markup: &str, cfg: SvgCompressionCfg) -> String {
-    let mut out = String::with_capacity(markup.len());
-    let bytes = markup.as_bytes();
-    let mut i = 0usize;
-    let mut quote: Option<u8> = None;
-
-    while i < bytes.len() {
-        let byte = bytes[i];
-
-        if let Some(active_quote) = quote {
-            out.push(byte as char);
-            if byte == active_quote {
-                quote = None;
-            }
-            i += 1;
-            continue;
-        }
-
-        if matches!(byte, b'"' | b'\'') {
-            quote = Some(byte);
-            out.push(byte as char);
-            i += 1;
-            continue;
-        }
-
-        if cfg.remove_comments && bytes[i..].starts_with(b"<!--") {
-            if let Some(end) = markup[i + 4..].find("-->") {
-                i += 4 + end + 3;
-                continue;
-            }
-        }
-
-        if cfg.collapse_intertag_whitespace && byte == b'>' {
-            out.push('>');
-            i += 1;
-            let start = i;
-            while i < bytes.len() && (bytes[i] as char).is_ascii_whitespace() {
-                i += 1;
-            }
-            if i < bytes.len() && bytes[i] == b'<' {
-                continue;
-            }
-            if i > start {
-                out.push(' ');
-            }
-            continue;
-        }
-
-        out.push(byte as char);
-        i += 1;
+    if !cfg.remove_comments && !cfg.collapse_intertag_whitespace {
+        return markup.to_owned();
     }
-
-    out.trim().to_string()
+    let trimmed = markup.trim_matches([' ', '\n', '\r', '\t']);
+    let Ok(document) = roxmltree::Document::parse(trimmed) else {
+        return markup.to_owned();
+    };
+    let mut out = String::with_capacity(trimmed.len());
+    let mut copied = 0;
+    let mut preserve_until = 0;
+    for node in document.descendants().skip(1) {
+        let span = node.range();
+        if cfg.collapse_intertag_whitespace && node.is_element() && span.start >= preserve_until {
+            // Only discard indentation inside known SVG containers. Mixed text, foreign
+            // content, and descendants of xml:space="preserve" keep their original bytes.
+            let tag = node.tag_name();
+            if !matches!(tag.namespace(), None | Some("http://www.w3.org/2000/svg"))
+                || !matches!(
+                    tag.name(),
+                    "svg"
+                        | "g"
+                        | "defs"
+                        | "symbol"
+                        | "marker"
+                        | "mask"
+                        | "clipPath"
+                        | "pattern"
+                        | "linearGradient"
+                        | "radialGradient"
+                        | "filter"
+                        | "switch"
+                )
+                || node.attribute((roxmltree::NS_XML_URI, "space")) == Some("preserve")
+            {
+                preserve_until = span.end;
+            }
+        }
+        let indentation = cfg.collapse_intertag_whitespace
+            && node.is_text()
+            && span.start >= preserve_until
+            && trimmed[span.clone()]
+                .bytes()
+                .all(|b| b.is_ascii_whitespace());
+        if indentation || (cfg.remove_comments && node.is_comment()) {
+            out.push_str(&trimmed[copied..span.start]);
+            copied = span.end;
+        }
+    }
+    out.push_str(&trimmed[copied..]);
+    out
 }
 
 #[must_use]
@@ -125,6 +125,7 @@ pub fn svgz_data_uri_base64(markup: &str) -> std::io::Result<String> {
     ))
 }
 
+pub(crate) use document::write_document;
 pub use document::{LoweredSvgDocumentArtifact, SvgDocumentWriteCfg, lower_document};
 
 fn encode_bytes_base64(bytes: &[u8]) -> String {

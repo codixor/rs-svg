@@ -5,8 +5,9 @@ use std::{
 };
 
 use rs_svg::{
-    IconGlyphMarkupCfg, IconGlyphVariant, IconLayerData, IconPackBuildCfg, IconPackRuntime,
-    IconPackRuntimeCfg, build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
+    IconGlyphMarkupCfg, IconGlyphVariant, IconLayerData, IconManifest, IconManifestNode,
+    IconPackBuildCfg, IconPackError, IconPackRuntime, IconPackRuntimeCfg,
+    build_icon_pack_from_manifest, build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
 };
 
 fn assert_close(left: f32, right: f32) {
@@ -35,6 +36,7 @@ const SAMPLE_MANIFEST: &str = r#"
             {
               "d": "M256 256L768 768M768 256L256 768",
               "stroke": "currentColor",
+              "strokeOpacity": 0.24,
               "strokeWidth": 64,
               "strokeLinecap": "round",
               "strokeLinejoin": "round",
@@ -52,6 +54,7 @@ const SAMPLE_MANIFEST: &str = r#"
       "height": 256,
       "svgAttrs": {
         "fill": "none",
+        "colorInterpolationFilters": "sRGB",
         "role": "img",
         "ariaLabel": "Orbit loader"
       },
@@ -212,6 +215,7 @@ fn packed_icon_markup_normalizes_svg_attrs_and_preserves_loader_nodes() {
     assert!(close_markup.contains("fill=\"currentColor\""));
     assert!(close_markup.contains("focusable=\"false\""));
     assert!(close_markup.contains("stroke-width=\"64\""));
+    assert!(close_markup.contains("stroke-opacity=\"0.24\""));
     assert!(close_markup.contains("stroke-linecap=\"round\""));
     assert!(close_markup.contains("stroke-linejoin=\"round\""));
 
@@ -220,9 +224,91 @@ fn packed_icon_markup_normalizes_svg_attrs_and_preserves_loader_nodes() {
         .expect("loader icon should resolve");
     let loader_markup = render_packed_icon_markup(&loader, IconGlyphMarkupCfg::default());
     assert!(loader_markup.contains("aria-label=\"Orbit loader\""));
+    assert!(loader_markup.contains("color-interpolation-filters=\"sRGB\""));
     assert!(loader_markup.contains("<circle"));
     assert!(loader_markup.contains("<animateTransform"));
     assert!(loader_markup.contains("<animate"));
+}
+
+#[test]
+fn typed_pack_roundtrips_64_node_levels_and_rejects_the_65th() {
+    let mut manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let branch = |children| IconManifestNode {
+        tag: "g".to_string(),
+        attrs: serde_json::Map::new(),
+        text: None,
+        children,
+    };
+    let tree = (1..64).fold(branch(vec![]), |child, _| branch(vec![child]));
+    manifest.icons[1].layers[0].nodes = vec![tree];
+
+    let pack = build_icon_pack_from_manifest(&manifest, IconPackBuildCfg::default()).unwrap();
+    let mut runtime = IconPackRuntime::from_bytes(pack.bytes.into()).unwrap();
+    let glyph = runtime
+        .resolve_glyph("orbit-animated", IconGlyphVariant::Loader)
+        .unwrap();
+    let IconLayerData::Nodes(nodes) = &glyph.layers[0].data else {
+        panic!("expected nodes");
+    };
+    let depth = std::iter::successors(nodes.first(), |node| node.children.first()).count();
+    assert_eq!(depth, 64);
+
+    let children = std::mem::take(&mut manifest.icons[1].layers[0].nodes);
+    manifest.icons[1].layers[0].nodes.push(branch(children));
+    assert!(matches!(
+        build_icon_pack_from_manifest(&manifest, IconPackBuildCfg::default()),
+        Err(IconPackError::InvalidManifest(_))
+    ));
+}
+
+#[cfg(feature = "icons-loader")]
+#[test]
+fn bundled_loader_markup_preserves_the_source_element_tree() {
+    fn compare(source: roxmltree::Node<'_, '_>, rendered: roxmltree::Node<'_, '_>) {
+        assert_eq!(source.tag_name(), rendered.tag_name());
+        assert_eq!(source.attributes().len(), rendered.attributes().len());
+        for attr in source.attributes() {
+            let rendered_attr = rendered
+                .attributes()
+                .find(|other| other.namespace() == attr.namespace() && other.name() == attr.name());
+            assert_eq!(
+                rendered_attr.map(|a| a.value()),
+                Some(attr.value()),
+                "{} on {}",
+                attr.name(),
+                source.tag_name().name()
+            );
+        }
+        let children = source.children().filter(roxmltree::Node::is_element);
+        let rendered_children = rendered.children().filter(roxmltree::Node::is_element);
+        assert_eq!(children.clone().count(), rendered_children.clone().count());
+        for (source_child, rendered_child) in children.zip(rendered_children) {
+            compare(source_child, rendered_child);
+        }
+    }
+
+    for (name, source) in [
+        (
+            "progress-neo",
+            include_str!("../assets/source-icons/loader/progress-neo.svg"),
+        ),
+        (
+            "liquid-blob",
+            include_str!("../assets/source-icons/loader/liquid-blob.svg"),
+        ),
+    ] {
+        let glyph = rs_svg::resolve_builtin_icon_glyph(name, IconGlyphVariant::Loader).unwrap();
+        let markup = render_packed_icon_markup(
+            &glyph,
+            IconGlyphMarkupCfg::new()
+                .with_xmlns(true)
+                .with_default_focusable(false),
+        );
+        compare(
+            roxmltree::Document::parse(source).unwrap().root_element(),
+            roxmltree::Document::parse(&markup).unwrap().root_element(),
+        );
+    }
 }
 
 #[test]

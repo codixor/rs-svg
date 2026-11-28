@@ -1,5 +1,9 @@
 #![cfg(feature = "render")]
 
+use std::sync::{Arc, OnceLock};
+
+pub use resvg::usvg::fontdb::Database as SvgFontDatabase;
+
 use crate::{
     SvgArtifact, SvgDocument, SvgDocumentWriteCfg, SvgError, SvgMarkup, SvgSourceName,
     lower_document,
@@ -70,7 +74,17 @@ pub fn render_svg_artifact(
     source: &SvgArtifact,
     cfg: SvgRenderCfg,
 ) -> Result<SvgRenderedImage, SvgError> {
-    let (pixmap, width, height) = render_pixmap(source, cfg)?;
+    render_svg_artifact_with_fonts(source, cfg, system_fonts())
+}
+
+/// Rasterizes using exactly the supplied fonts. Callers can load bundled font
+/// bytes with [`SvgFontDatabase::load_font_data`] on hosts without system fonts.
+pub fn render_svg_artifact_with_fonts(
+    source: &SvgArtifact,
+    cfg: SvgRenderCfg,
+    fonts: Arc<SvgFontDatabase>,
+) -> Result<SvgRenderedImage, SvgError> {
+    let (pixmap, width, height) = render_pixmap(source, cfg, fonts)?;
     Ok(SvgRenderedImage {
         width,
         height,
@@ -82,7 +96,7 @@ pub fn render_svg_artifact_to_png(
     source: &SvgArtifact,
     cfg: SvgRenderCfg,
 ) -> Result<Vec<u8>, SvgError> {
-    let (pixmap, _, _) = render_pixmap(source, cfg)?;
+    let (pixmap, _, _) = render_pixmap(source, cfg, system_fonts())?;
     pixmap
         .encode_png()
         .map_err(|_| SvgError::Render("png encode"))
@@ -104,17 +118,41 @@ pub fn render_svg_document_to_png(
     render_svg_artifact_to_png(&artifact_from_document(document, write_cfg)?, cfg)
 }
 
+fn system_fonts() -> Arc<SvgFontDatabase> {
+    static FONTS: OnceLock<Arc<SvgFontDatabase>> = OnceLock::new();
+    Arc::clone(FONTS.get_or_init(|| {
+        let mut db = SvgFontDatabase::new();
+        db.load_system_fonts();
+        Arc::new(db)
+    }))
+}
+
 fn render_pixmap(
     source: &SvgArtifact,
     cfg: SvgRenderCfg,
+    fonts: Arc<SvgFontDatabase>,
 ) -> Result<(resvg::tiny_skia::Pixmap, u32, u32), SvgError> {
     let scale = validate_scale(cfg.scale)?;
-    let (base_width, base_height) = base_size(source)?;
-    let width = scaled_dimension(base_width, scale)?;
-    let height = scaled_dimension(base_height, scale)?;
-    if u64::from(width) * u64::from(height) > 16_777_216 {
-        return Err(SvgError::Render("raster exceeds 16 megapixels"));
-    }
+    let explicit_size = source
+        .size
+        .map(|size| (size.width, size.height))
+        .or_else(|| source.view_box.map(|vb| (vb.width, vb.height)))
+        .map(|(w, h)| raster_size(w, h, scale))
+        .transpose()?;
+    let options = resvg::usvg::Options {
+        fontdb: fonts,
+        image_href_resolver: resvg::usvg::ImageHrefResolver {
+            resolve_string: Box::new(|_, _| None),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let tree = resvg::usvg::Tree::from_str(source.markup.as_str(), &options)
+        .map_err(|_| SvgError::Render("resvg parse"))?;
+    let (width, height) = match explicit_size {
+        Some(size) => size,
+        None => raster_size(tree.size().width(), tree.size().height(), scale)?,
+    };
     let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height)
         .ok_or(SvgError::Render("pixmap allocation"))?;
     if let Some(background) = cfg.background {
@@ -126,15 +164,6 @@ fn render_pixmap(
         ));
     }
 
-    let options = resvg::usvg::Options {
-        image_href_resolver: resvg::usvg::ImageHrefResolver {
-            resolve_string: Box::new(|_, _| None),
-            ..Default::default()
-        },
-        ..Default::default()
-    };
-    let tree = resvg::usvg::Tree::from_str(source.markup.as_str(), &options)
-        .map_err(|_| SvgError::Render("resvg parse"))?;
     resvg::render(
         &tree,
         resvg::tiny_skia::Transform::from_scale(scale, scale),
@@ -156,14 +185,13 @@ fn artifact_from_document(
     ))
 }
 
-fn base_size(source: &SvgArtifact) -> Result<(f32, f32), SvgError> {
-    if let Some(size) = source.size {
-        return Ok((size.width, size.height));
+fn raster_size(base_width: f32, base_height: f32, scale: f32) -> Result<(u32, u32), SvgError> {
+    let width = scaled_dimension(base_width, scale)?;
+    let height = scaled_dimension(base_height, scale)?;
+    if u64::from(width) * u64::from(height) > 16_777_216 {
+        return Err(SvgError::Render("raster exceeds 16 megapixels"));
     }
-    if let Some(view_box) = source.view_box {
-        return Ok((view_box.width, view_box.height));
-    }
-    Err(SvgError::Render("missing render size"))
+    Ok((width, height))
 }
 
 fn validate_scale(scale: f32) -> Result<f32, SvgError> {

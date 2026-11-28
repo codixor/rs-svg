@@ -14,6 +14,8 @@ use zerocopy::{
     byteorder::little_endian::{U16, U32, U64},
 };
 
+use crate::pack_format::next_block_offset;
+
 const SVG_PACK_MAGIC: [u8; 4] = *b"SVPK";
 const SVG_PACK_VERSION: u16 = 1;
 const SVG_PACK_CODEC_LZ4: u8 = 1;
@@ -755,10 +757,11 @@ pub fn build_svg_pack_from_manifest(
     let block_bytes_len = blocks.len() * size_of::<RawSvgPackBlockEntry>();
     let payload_offset = block_index_offset + block_bytes_len as u64;
 
-    let mut running_payload_offset = 0u32;
+    let mut running_payload_offset = 0u64;
     for block in &mut blocks {
-        block.compressed_offset = running_payload_offset;
-        running_payload_offset = running_payload_offset.saturating_add(block.compressed_len);
+        block.compressed_offset =
+            next_block_offset(&mut running_payload_offset, block.compressed_len)
+                .map_err(|_| SvgPackError::OutOfRange)?;
     }
 
     let header = SvgPackHeader {
@@ -771,9 +774,9 @@ pub fn build_svg_pack_from_manifest(
         payload_offset,
     };
 
-    let mut bytes = Vec::with_capacity(
-        header_len + lookup_bytes_len + block_bytes_len + running_payload_offset as usize,
-    );
+    let capacity = usize::try_from(payload_offset + running_payload_offset)
+        .map_err(|_| SvgPackError::OutOfRange)?;
+    let mut bytes = Vec::with_capacity(capacity);
     encode_header(&header, &mut bytes);
     for entry in &lookup {
         encode_lookup_entry(entry, &mut bytes);
@@ -869,7 +872,9 @@ fn validate_manifest(manifest: &SvgPackManifest, cfg: SvgPackBuildCfg) -> Result
         if !keys.insert(asset.key.as_str()) {
             return Err(SvgPackError::InvalidManifest("duplicate key"));
         }
-        validate_asset(asset)?;
+        if manifest.schema == "rs-quran.svg_manifest.v1" {
+            validate_quran_namespaces(asset)?;
+        }
     }
     Ok(())
 }
@@ -880,9 +885,6 @@ fn validate_asset(asset: &SvgPackManifestAsset) -> Result<(), SvgPackError> {
     }
     if asset.content.trim().is_empty() {
         return Err(SvgPackError::InvalidManifest("content"));
-    }
-    if has_namespace_leak(&asset.content) {
-        return Err(SvgPackError::NamespaceLeak(asset.key.clone()));
     }
     if asset.bytes != asset.content.len() {
         return Err(SvgPackError::InvalidManifest("bytes"));
@@ -898,11 +900,21 @@ fn validate_asset(asset: &SvgPackManifestAsset) -> Result<(), SvgPackError> {
     Ok(())
 }
 
-fn has_namespace_leak(content: &str) -> bool {
-    content.contains("https://quranpedia.net")
-        || content.contains("xmlns:ayah")
-        || content.contains("ayah:x=")
-        || content.contains("ayah:y=")
+fn validate_quran_namespaces(asset: &SvgPackManifestAsset) -> Result<(), SvgPackError> {
+    let document = roxmltree::Document::parse(&asset.content)
+        .map_err(|error| SvgPackError::InvalidAsset(format!("{}: {error}", asset.key)))?;
+    for node in document.descendants().filter(roxmltree::Node::is_element) {
+        if node.namespaces().any(|ns| {
+            ns.name() == Some("ayah")
+                || ns
+                    .uri()
+                    .strip_prefix("https://quranpedia.net")
+                    .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with(['/', '?', '#']))
+        }) {
+            return Err(SvgPackError::NamespaceLeak(asset.key.clone()));
+        }
+    }
+    Ok(())
 }
 
 fn encode_packed_svg_asset(asset: &PackedSvgAsset) -> Result<Vec<u8>, SvgPackError> {
@@ -1219,19 +1231,51 @@ mod tests {
         assert!(page.content.contains("verse-1"));
     }
 
-    #[test]
-    fn svg_pack_rejects_quranpedia_namespace_leaks() {
+    fn manifest_with_content(schema: &str, content: &str) -> SvgPackManifest {
         let mut manifest = fixture_manifest();
-        manifest.assets[0]
-            .content
-            .push_str(" https://quranpedia.net");
-        manifest.assets[0].bytes = manifest.assets[0].content.len();
-        manifest.assets[0].sha256 = svg_sha256_hex(&manifest.assets[0].content);
+        schema.clone_into(&mut manifest.schema);
+        content.clone_into(&mut manifest.assets[0].content);
+        manifest.assets[0].bytes = content.len();
+        manifest.assets[0].sha256 = svg_sha256_hex(content);
+        manifest
+    }
 
-        let Err(error) = build_svg_pack_from_manifest(&manifest, SvgPackBuildCfg::default()) else {
-            panic!("namespace leak must block pack");
-        };
+    #[test]
+    fn both_schemas_preserve_literal_text_and_ordinary_url_attributes()
+    -> Result<(), super::SvgPackError> {
+        let content = r#"<svg><title>https://quranpedia.net xmlns:ayah ayah:x=</title><!-- xmlns:ayah --><a href="https://quranpedia.net"/><g xmlns:q="https://quranpedia.net.example"/></svg>"#;
+        for schema in ["rs-quran.svg_manifest.v1", "rs-svg.svg_pack.v1"] {
+            let manifest = manifest_with_content(schema, content);
+            let pack = build_svg_pack_from_manifest(&manifest, SvgPackBuildCfg::default())?;
+            let mut runtime = SvgPackRuntime::from_bytes(pack.bytes.into())?;
+            assert_eq!(
+                runtime.resolve_asset(&manifest.assets[0].key)?.content,
+                content
+            );
+        }
+        Ok(())
+    }
 
-        assert!(error.to_string().contains("namespace"));
+    #[test]
+    fn only_the_quran_schema_forbids_quranpedia_namespaces() -> Result<(), super::SvgPackError> {
+        for content in [
+            r#"<svg><g xmlns:alias="https://quranpedia.net/ns"><alias:label/></g></svg>"#,
+            r#"<svg xmlns="https://quranpedia.net"/>"#,
+            r#"<svg><g xmlns:ayah="urn:legacy" ayah:x="5"/></svg>"#,
+        ] {
+            let manifest = manifest_with_content("rs-quran.svg_manifest.v1", content);
+            assert!(matches!(
+                build_svg_pack_from_manifest(&manifest, SvgPackBuildCfg::default()),
+                Err(super::SvgPackError::NamespaceLeak(key)) if key == manifest.assets[0].key
+            ));
+            let generic = manifest_with_content("rs-svg.svg_pack.v1", content);
+            let pack = build_svg_pack_from_manifest(&generic, SvgPackBuildCfg::default())?;
+            let mut runtime = SvgPackRuntime::from_bytes(pack.bytes.into())?;
+            assert_eq!(
+                runtime.resolve_asset(&generic.assets[0].key)?.content,
+                content
+            );
+        }
+        Ok(())
     }
 }

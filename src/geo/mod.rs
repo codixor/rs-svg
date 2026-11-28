@@ -2,7 +2,7 @@
 
 use std::f64::consts::PI;
 
-use geo::algorithm::bool_ops::BooleanOps;
+use geo::algorithm::bool_ops::{BooleanOps, FillRule, unary_union};
 use geo::algorithm::buffer::{BufferStyle, LineCap, LineJoin};
 use geo::{Buffer, LineString, MultiLineString, MultiPolygon, Polygon};
 
@@ -137,89 +137,30 @@ fn path_set_to_multipolygon(
     paths: &SvgPathSet,
     curve_steps: usize,
 ) -> Result<MultiPolygon<f64>, SvgError> {
-    #[derive(Clone)]
-    struct RingRec {
-        ring: LineString<f64>,
-        area: f64,
-        parent: Option<usize>,
-        depth: usize,
-    }
-
-    let mut rings = Vec::new();
+    let empty = MultiPolygon::new(Vec::new());
+    let mut elements = Vec::with_capacity(paths.len());
     for path in paths.as_slice() {
         let commands = parse_path_commands(&path.data)?;
-        let subpaths = flatten_subpaths_with_closed(&commands, curve_steps);
-        for (points, closed) in subpaths {
-            if !closed || points.len() < 4 {
+        let mut contours = Vec::new();
+        for (points, _) in flatten_subpaths_with_closed(&commands, curve_steps) {
+            if points.len() < 3 {
                 continue;
             }
-            let mut coords: Vec<(f64, f64)> = points
-                .iter()
-                .map(|point| (point.x as f64, point.y as f64))
-                .collect();
-            if coords.first() != coords.last() {
-                coords.push(coords[0]);
-            }
-            let area = signed_area(&coords);
-            if area.abs() <= f64::EPSILON {
-                continue;
-            }
-            rings.push(RingRec {
-                ring: LineString::from(coords),
-                area,
-                parent: None,
-                depth: 0,
-            });
+            // SVG fills open contours as though closed. Polygon::new closes the ring
+            // while preserving its original winding, including self-intersections.
+            let ring =
+                LineString::from_iter(points.into_iter().map(|p| (f64::from(p.x), f64::from(p.y))));
+            contours.push(Polygon::new(ring, Vec::new()));
         }
+        let rule = match path.meta.presentation_value("fill-rule") {
+            Some("evenodd") => FillRule::EvenOdd,
+            _ => FillRule::NonZero,
+        };
+        // Resolve all crossings within this one element first. The normalized
+        // polygons then have consistent winding and separate elements add coverage.
+        elements.push(MultiPolygon::new(contours).union_with_fill_rule(&empty, rule));
     }
-
-    let count = rings.len();
-    for index in 0..count {
-        let probe = sample_point(&rings[index].ring).unwrap_or((0.0, 0.0));
-        let mut parent: Option<usize> = None;
-        let mut parent_area = f64::INFINITY;
-        for candidate in 0..count {
-            if candidate == index {
-                continue;
-            }
-            let candidate_abs_area = rings[candidate].area.abs();
-            if candidate_abs_area <= rings[index].area.abs() {
-                continue;
-            }
-            if point_in_ring(&rings[candidate].ring, probe) && candidate_abs_area < parent_area {
-                parent = Some(candidate);
-                parent_area = candidate_abs_area;
-            }
-        }
-        rings[index].parent = parent;
-    }
-
-    for index in 0..count {
-        let mut depth = 0usize;
-        let mut cursor = rings[index].parent;
-        while let Some(parent) = cursor {
-            depth += 1;
-            cursor = rings[parent].parent;
-        }
-        rings[index].depth = depth;
-    }
-
-    let mut polygons = Vec::new();
-    for index in 0..count {
-        if rings[index].depth % 2 != 0 {
-            continue;
-        }
-        let exterior = orient_ring(&rings[index].ring, true);
-        let mut holes = Vec::new();
-        for child in 0..count {
-            if rings[child].parent == Some(index) && rings[child].depth == rings[index].depth + 1 {
-                holes.push(orient_ring(&rings[child].ring, false));
-            }
-        }
-        polygons.push(Polygon::new(exterior, holes));
-    }
-
-    Ok(MultiPolygon(polygons))
+    Ok(unary_union(&elements))
 }
 
 fn round_angle_from_curve_steps(curve_steps: usize) -> f64 {
@@ -267,57 +208,4 @@ fn append_ring(out: &mut String, ring: &LineString<f64>, precision: usize) {
     }
     out.push(' ');
     out.push('Z');
-}
-
-fn signed_area(coords: &[(f64, f64)]) -> f64 {
-    if coords.len() < 4 {
-        return 0.0;
-    }
-    let mut area = 0.0;
-    for pair in coords.windows(2) {
-        let (x0, y0) = pair[0];
-        let (x1, y1) = pair[1];
-        area += x0 * y1 - x1 * y0;
-    }
-    area * 0.5
-}
-
-fn sample_point(ring: &LineString<f64>) -> Option<(f64, f64)> {
-    ring.0.first().map(|coord| (coord.x, coord.y))
-}
-
-fn point_in_ring(ring: &LineString<f64>, point: (f64, f64)) -> bool {
-    let (px, py) = point;
-    let coords = &ring.0;
-    if coords.len() < 4 {
-        return false;
-    }
-    let mut inside = false;
-    for pair in coords.windows(2) {
-        let (x0, y0) = (pair[0].x, pair[0].y);
-        let (x1, y1) = (pair[1].x, pair[1].y);
-        let intersects = ((y0 > py) != (y1 > py))
-            && (px < (x1 - x0) * (py - y0) / ((y1 - y0) + f64::EPSILON.copysign(y1 - y0)) + x0);
-        if intersects {
-            inside = !inside;
-        }
-    }
-    inside
-}
-
-fn orient_ring(ring: &LineString<f64>, clockwise: bool) -> LineString<f64> {
-    let area = signed_area(
-        &ring
-            .0
-            .iter()
-            .map(|coord| (coord.x, coord.y))
-            .collect::<Vec<_>>(),
-    );
-    let should_reverse = if clockwise { area > 0.0 } else { area < 0.0 };
-    if !should_reverse {
-        return ring.clone();
-    }
-    let mut coords = ring.0.clone();
-    coords.reverse();
-    LineString(coords)
 }
