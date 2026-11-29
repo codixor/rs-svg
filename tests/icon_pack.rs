@@ -8,6 +8,7 @@ use rs_svg::{
     IconGlyphMarkupCfg, IconGlyphVariant, IconLayerData, IconManifest, IconManifestNode,
     IconPackBuildCfg, IconPackError, IconPackRuntime, IconPackRuntimeCfg,
     build_icon_pack_from_manifest, build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
+    try_render_packed_icon_markup,
 };
 
 fn assert_close(left: f32, right: f32) {
@@ -228,6 +229,67 @@ fn packed_icon_markup_normalizes_svg_attrs_and_preserves_loader_nodes() {
     assert!(loader_markup.contains("<circle"));
     assert!(loader_markup.contains("<animateTransform"));
     assert!(loader_markup.contains("<animate"));
+}
+
+#[test]
+fn invalid_xml_names_reject_the_whole_icon() {
+    let manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let invalid = rs_svg::IconAttrPair {
+        name: "two names".into(),
+        value: String::new(),
+    };
+    let mut root = rs_svg::PackedIconGlyph::try_from(&manifest.icons[0]).unwrap();
+    let mut path = root.clone();
+    let mut node = rs_svg::PackedIconGlyph::try_from(&manifest.icons[1]).unwrap();
+    let mut tag = node.clone();
+    root.svg_attrs.push(invalid.clone());
+    let IconLayerData::Paths(paths) = &mut path.layers[0].data else {
+        panic!("expected paths")
+    };
+    paths[0].attrs.push(invalid.clone());
+    let IconLayerData::Nodes(nodes) = &mut node.layers[0].data else {
+        panic!("expected nodes")
+    };
+    nodes[0].children.push(rs_svg::IconNodeArtifact {
+        tag: "g".into(),
+        attrs: [invalid].into_iter().collect(),
+        children: vec![],
+        text: None,
+    });
+    let IconLayerData::Nodes(nodes) = &mut tag.layers[0].data else {
+        panic!("expected nodes")
+    };
+    nodes[0].tag = "bad tag".into();
+    for glyph in [root, path, node, tag] {
+        let cfg = IconGlyphMarkupCfg::default();
+        assert!(matches!(
+            try_render_packed_icon_markup(&glyph, cfg),
+            Err(IconPackError::InvalidGlyph(_))
+        ));
+        assert_eq!(render_packed_icon_markup(&glyph, cfg), "");
+    }
+}
+
+#[test]
+fn packed_icon_xml_attributes_round_trip_whitespace_and_empty_values() {
+    let mut manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let icon = &mut manifest.icons[1];
+    let value = "  a\t\r\n\"<&  ";
+    icon.svg_attrs.insert("ariaLabel".into(), value.into());
+    icon.layers[0].name = " track ".into();
+    icon.layers[0].nodes[0]
+        .attrs
+        .insert("data-empty".into(), "".into());
+    let glyph = rs_svg::PackedIconGlyph::try_from(&*icon).unwrap();
+    let markup = try_render_packed_icon_markup(&glyph, IconGlyphMarkupCfg::default()).unwrap();
+    let xml = roxmltree::Document::parse(&markup).unwrap();
+    assert_eq!(xml.root_element().attribute("aria-label"), Some(value));
+    let group = xml.root_element().first_element_child().unwrap();
+    assert_eq!(group.attribute("data-icon-layer"), Some(" track "));
+    assert_eq!(
+        group.first_element_child().unwrap().attribute("data-empty"),
+        Some("")
+    );
 }
 
 #[test]

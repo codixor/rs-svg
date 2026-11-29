@@ -1,10 +1,11 @@
+use crate::xml::{is_qname, push_attribute};
 use crate::{
-    SvgAnimation, SvgDefs, SvgDocument, SvgDocumentNode, SvgError, SvgFilterPrimitive, SvgLinkNode,
-    SvgNodeStyle, SvgPathArtifact, SvgPathWriteCfg, SvgTextNode, SvgViewBox, format_num,
-    minify_svg, parse_transform_list, rewrite_path_data, svg_base64, svg_data_uri_base64,
-    svgz_base64, transform_path_data,
+    SvgAnimation, SvgAttr, SvgDefs, SvgDocument, SvgDocumentNode, SvgError, SvgFilterPrimitive,
+    SvgLinkNode, SvgNodeStyle, SvgPathArtifact, SvgPathWriteCfg, SvgTextNode, SvgViewBox,
+    format_num, minify_svg, parse_transform_list, rewrite_path_data, svg_base64,
+    svg_data_uri_base64, svgz_base64, transform_path_data,
 };
-use html_escape::{encode_double_quoted_attribute_to_string, encode_text_to_string};
+use html_escape::encode_text_to_string;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SvgDocumentWriteCfg {
@@ -78,6 +79,8 @@ impl LoweredSvgDocumentArtifact {
     }
 }
 
+/// Serializes a document, preserving attribute values including empty strings and whitespace.
+/// Returns an error if a custom attribute name is not an XML qualified name.
 pub fn lower_document(
     doc: &SvgDocument,
     cfg: SvgDocumentWriteCfg,
@@ -122,9 +125,7 @@ pub(crate) fn write_document(
             Some(&format_num(size.height, cfg.path_write.precision)),
         );
     }
-    for attr in &doc.attrs {
-        push_attr(&mut markup, &attr.name, Some(&attr.value));
-    }
+    push_custom_attrs(&mut markup, &doc.attrs)?;
     markup.push('>');
 
     if has_defs(&doc.defs) {
@@ -180,9 +181,7 @@ fn emit_defs(
         push_attr(out, "spreadMethod", gradient.spread_method.as_deref());
         push_attr(out, "href", gradient.href.as_deref());
         push_attr(out, "xlink:href", gradient.href.as_deref());
-        for attr in &gradient.attrs {
-            push_attr(out, &attr.name, Some(&attr.value));
-        }
+        push_custom_attrs(out, &gradient.attrs)?;
         out.push('>');
         for stop in &gradient.stops {
             out.push_str("<stop");
@@ -191,9 +190,7 @@ fn emit_defs(
             if let Some(opacity) = stop.opacity {
                 push_attr(out, "stop-opacity", Some(&format_num(opacity, 4)));
             }
-            for attr in &stop.attrs {
-                push_attr(out, &attr.name, Some(&attr.value));
-            }
+            push_custom_attrs(out, &stop.attrs)?;
             out.push_str("/>");
         }
         out.push_str("</linearGradient>");
@@ -216,9 +213,7 @@ fn emit_defs(
         push_attr(out, "spreadMethod", gradient.spread_method.as_deref());
         push_attr(out, "href", gradient.href.as_deref());
         push_attr(out, "xlink:href", gradient.href.as_deref());
-        for attr in &gradient.attrs {
-            push_attr(out, &attr.name, Some(&attr.value));
-        }
+        push_custom_attrs(out, &gradient.attrs)?;
         out.push('>');
         for stop in &gradient.stops {
             out.push_str("<stop");
@@ -227,9 +222,7 @@ fn emit_defs(
             if let Some(opacity) = stop.opacity {
                 push_attr(out, "stop-opacity", Some(&format_num(opacity, 4)));
             }
-            for attr in &stop.attrs {
-                push_attr(out, &attr.name, Some(&attr.value));
-            }
+            push_custom_attrs(out, &stop.attrs)?;
             out.push_str("/>");
         }
         out.push_str("</radialGradient>");
@@ -247,12 +240,10 @@ fn emit_defs(
             "color-interpolation-filters",
             filter.color_interpolation_filters.as_deref(),
         );
-        for attr in &filter.attrs {
-            push_attr(out, &attr.name, Some(&attr.value));
-        }
+        push_custom_attrs(out, &filter.attrs)?;
         out.push('>');
         for primitive in &filter.primitives {
-            emit_filter_primitive(out, primitive);
+            emit_filter_primitive(out, primitive)?;
         }
         out.push_str("</filter>");
     }
@@ -273,9 +264,7 @@ fn emit_defs(
             push_attr(out, "width", Some(&format_num(size.width, 4)));
             push_attr(out, "height", Some(&format_num(size.height, 4)));
         }
-        for attr in &symbol.attrs {
-            push_attr(out, &attr.name, Some(&attr.value));
-        }
+        push_custom_attrs(out, &symbol.attrs)?;
         out.push('>');
         for node in &symbol.nodes {
             emit_node(out, node, cfg, rewrite_paths)?;
@@ -285,23 +274,22 @@ fn emit_defs(
     Ok(())
 }
 
-fn emit_filter_primitive(out: &mut String, primitive: &SvgFilterPrimitive) {
+fn emit_filter_primitive(out: &mut String, primitive: &SvgFilterPrimitive) -> Result<(), SvgError> {
     out.push('<');
     out.push_str(primitive.tag_name());
-    for attr in primitive.attrs() {
-        push_attr(out, &attr.name, Some(&attr.value));
-    }
+    push_custom_attrs(out, primitive.attrs())?;
     if primitive.children().is_empty() {
         out.push_str("/>");
-        return;
+        return Ok(());
     }
     out.push('>');
     for child in primitive.children() {
-        emit_filter_primitive(out, child);
+        emit_filter_primitive(out, child)?;
     }
     out.push_str("</");
     out.push_str(primitive.tag_name());
     out.push('>');
+    Ok(())
 }
 
 fn emit_node(
@@ -314,9 +302,9 @@ fn emit_node(
         SvgDocumentNode::Path(path) => emit_path(out, path, cfg, rewrite_paths),
         SvgDocumentNode::Group(group) => {
             out.push_str("<g");
-            push_style(out, &group.style);
+            push_style(out, &group.style)?;
             out.push('>');
-            emit_animations(out, &group.style.animations);
+            emit_animations(out, &group.style.animations)?;
             for child in &group.children {
                 emit_node(out, child, cfg, rewrite_paths)?;
             }
@@ -348,12 +336,12 @@ fn emit_node(
                     Some(&format_num(height, cfg.path_write.precision)),
                 );
             }
-            push_style(out, &node.style);
+            push_style(out, &node.style)?;
             if node.style.animations.is_empty() {
                 out.push_str("/>");
             } else {
                 out.push('>');
-                emit_animations(out, &node.style.animations);
+                emit_animations(out, &node.style.animations)?;
                 out.push_str("</use>");
             }
             Ok(())
@@ -375,9 +363,9 @@ fn emit_link(
     push_attr(out, "rel", node.rel.as_deref());
     push_attr(out, "title", node.title.as_deref());
     push_attr(out, "download", node.download.as_deref());
-    push_style(out, &node.style);
+    push_style(out, &node.style)?;
     out.push('>');
-    emit_animations(out, &node.style.animations);
+    emit_animations(out, &node.style.animations)?;
     for child in &node.children {
         emit_node(out, child, cfg, rewrite_paths)?;
     }
@@ -413,9 +401,7 @@ fn emit_path(
     if let Some(transform) = transform.as_deref() {
         push_attr(out, "transform", Some(transform));
     }
-    for attr in &path.meta.attrs {
-        push_attr(out, &attr.name, Some(&attr.value));
-    }
+    push_custom_attrs(out, &path.meta.attrs)?;
     if rewrite_paths {
         data = rewrite_path_data(&data, cfg.path_write)?;
     }
@@ -443,7 +429,7 @@ fn emit_text(
     if let Some(anchor) = node.anchor {
         push_attr(out, "text-anchor", Some(anchor.as_str()));
     }
-    push_style(out, &node.style);
+    push_style(out, &node.style)?;
     out.push('>');
     if !node.text.is_empty() {
         push_escaped_text(out, &node.text);
@@ -456,18 +442,18 @@ fn emit_text(
         if let Some(dy) = span.dy {
             push_attr(out, "dy", Some(&format_num(dy, cfg.path_write.precision)));
         }
-        push_style(out, &span.style);
+        push_style(out, &span.style)?;
         out.push('>');
         push_escaped_text(out, &span.text);
-        emit_animations(out, &span.style.animations);
+        emit_animations(out, &span.style.animations)?;
         out.push_str("</tspan>");
     }
-    emit_animations(out, &node.style.animations);
+    emit_animations(out, &node.style.animations)?;
     out.push_str("</text>");
     Ok(())
 }
 
-fn emit_animations(out: &mut String, animations: &[SvgAnimation]) {
+fn emit_animations(out: &mut String, animations: &[SvgAnimation]) -> Result<(), SvgError> {
     for animation in animations {
         match animation.kind {
             crate::animation::SvgAnimationKind::Attribute => out.push_str("<animate"),
@@ -510,39 +496,36 @@ fn emit_animations(out: &mut String, animations: &[SvgAnimation]) {
         push_attr(out, "fill", animation.fill.as_deref());
         push_attr(out, "calcMode", animation.calc_mode.as_deref());
         push_attr(out, "additive", animation.additive.as_deref());
-        for attr in &animation.attrs {
-            push_attr(out, &attr.name, Some(&attr.value));
-        }
+        push_custom_attrs(out, &animation.attrs)?;
         out.push_str("/>");
     }
+    Ok(())
 }
 
-fn push_style(out: &mut String, style: &SvgNodeStyle) {
+fn push_style(out: &mut String, style: &SvgNodeStyle) -> Result<(), SvgError> {
     push_attr(out, "id", style.id.as_deref());
     if let Some(class_attr) = style.class_attr() {
         push_attr(out, "class", Some(&class_attr));
     }
     push_attr(out, "style", style.style.as_deref());
     push_attr(out, "transform", style.transform.as_deref());
-    for attr in &style.attrs {
-        push_attr(out, &attr.name, Some(&attr.value));
+    push_custom_attrs(out, &style.attrs)
+}
+
+fn push_custom_attrs(out: &mut String, attrs: &[SvgAttr]) -> Result<(), SvgError> {
+    for attr in attrs {
+        if !is_qname(&attr.name) {
+            return Err(SvgError::InvalidAttribute("XML attribute name"));
+        }
+        push_attribute(out, &attr.name, &attr.value);
     }
+    Ok(())
 }
 
-fn push_attr(out: &mut String, name: &str, value: Option<&str>) {
-    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
-        return;
-    };
-
-    out.push(' ');
-    out.push_str(name);
-    out.push_str("=\"");
-    push_escaped_attr(out, value);
-    out.push('"');
-}
-
-fn push_escaped_attr(out: &mut String, value: &str) {
-    let _ = encode_double_quoted_attribute_to_string(value, out);
+fn push_attr(out: &mut String, name: &'static str, value: Option<&str>) {
+    if let Some(value) = value {
+        push_attribute(out, name, value);
+    }
 }
 
 fn push_escaped_text(out: &mut String, value: &str) {

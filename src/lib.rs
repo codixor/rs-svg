@@ -59,6 +59,7 @@ pub mod usvg_adapter;
 
 mod error;
 mod pack_format;
+mod xml;
 
 pub use animation::{SvgAnimation, SvgAnimationKind, SvgAnimationRepeat};
 pub use artifact::{SvgArtifact, SvgMarkup, SvgSourceName};
@@ -92,7 +93,7 @@ pub use icon_pack::{
     IconNodeArtifact, IconPackArtifact, IconPackBlockEntry, IconPackBuildCfg, IconPackError,
     IconPackHeader, IconPackLookupEntry, IconPackRuntime, IconPackRuntimeCfg, IconPathArtifact,
     PackedIconGlyph, PackedIconLayer, build_icon_pack_from_manifest,
-    build_icon_pack_from_manifest_bytes, render_packed_icon_markup,
+    build_icon_pack_from_manifest_bytes, render_packed_icon_markup, try_render_packed_icon_markup,
 };
 pub use lower::{
     LoweredSvgArtifact, SvgLowerCfg, lower_morph_frame, lower_morph_frame_document, lower_path_set,

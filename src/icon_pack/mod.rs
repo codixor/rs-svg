@@ -18,7 +18,8 @@ mod builtin;
 pub use builtin::resolve_builtin_icon_glyph;
 
 use crate::pack_format::{check_icon_node_depth, next_block_offset};
-use html_escape::{encode_double_quoted_attribute_to_string, encode_text_to_string};
+use crate::xml::{is_qname, push_attribute};
+use html_escape::encode_text_to_string;
 use lru::LruCache;
 use lz4_flex::block::{compress, decompress_into};
 use rapidhash::v3::{DEFAULT_RAPID_SECRETS, RapidSecrets, rapidhash_v3_seeded};
@@ -302,15 +303,25 @@ pub struct PackedIconGlyph {
     pub layers: SmallVec<[PackedIconLayer; 2]>,
 }
 
+/// Renders a glyph, returning an empty string if it contains a malformed XML name.
+/// Use [`try_render_packed_icon_markup`] to inspect the error.
 #[must_use]
 pub fn render_packed_icon_markup(glyph: &PackedIconGlyph, cfg: IconGlyphMarkupCfg) -> String {
+    try_render_packed_icon_markup(glyph, cfg).unwrap_or_default()
+}
+
+/// Renders a glyph after checking its custom attribute and element names.
+pub fn try_render_packed_icon_markup(
+    glyph: &PackedIconGlyph,
+    cfg: IconGlyphMarkupCfg,
+) -> Result<String, IconPackError> {
     let mut out = String::new();
     out.push_str("<svg");
     if cfg.include_xmlns {
-        push_markup_attr(&mut out, "xmlns", "http://www.w3.org/2000/svg");
-        push_markup_attr(&mut out, "xmlns:xlink", "http://www.w3.org/1999/xlink");
+        push_attribute(&mut out, "xmlns", "http://www.w3.org/2000/svg");
+        push_attribute(&mut out, "xmlns:xlink", "http://www.w3.org/1999/xlink");
     }
-    push_markup_attr(
+    push_attribute(
         &mut out,
         "viewBox",
         &format!(
@@ -329,39 +340,33 @@ pub fn render_packed_icon_markup(glyph: &PackedIconGlyph, cfg: IconGlyphMarkupCf
 
     if !has_width {
         if let Some(width) = glyph.width {
-            push_markup_attr(&mut out, "width", &crate::format_num(width, 3));
+            push_attribute(&mut out, "width", &crate::format_num(width, 3));
         } else if cfg.emit_default_size {
-            push_markup_attr(&mut out, "width", "1em");
+            push_attribute(&mut out, "width", "1em");
         }
     }
     if !has_height {
         if let Some(height) = glyph.height {
-            push_markup_attr(&mut out, "height", &crate::format_num(height, 3));
+            push_attribute(&mut out, "height", &crate::format_num(height, 3));
         } else if cfg.emit_default_size {
-            push_markup_attr(&mut out, "height", "1em");
+            push_attribute(&mut out, "height", "1em");
         }
     }
     if !has_fill && cfg.emit_default_fill {
-        push_markup_attr(&mut out, "fill", "currentColor");
+        push_attribute(&mut out, "fill", "currentColor");
     }
     if !has_focusable && cfg.emit_default_focusable {
-        push_markup_attr(&mut out, "focusable", "false");
+        push_attribute(&mut out, "focusable", "false");
     }
 
-    for attr in &glyph.svg_attrs {
-        push_markup_attr(
-            &mut out,
-            normalize_svg_attr_name(&attr.name),
-            attr.value.as_str(),
-        );
-    }
+    push_icon_attrs(&mut out, &glyph.svg_attrs)?;
 
     out.push('>');
     for layer in &glyph.layers {
-        render_packed_icon_layer(layer, glyph.layers.len() > 1, &mut out);
+        render_packed_icon_layer(layer, glyph.layers.len() > 1, &mut out)?;
     }
     out.push_str("</svg>");
-    out
+    Ok(out)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1101,22 +1106,30 @@ fn compare_lookup_key(entry: &IconPackLookupEntry, name_hash: u64, variant: u8) 
         .then_with(|| entry.variant.cmp(&variant))
 }
 
-fn push_markup_attr(markup: &mut String, name: &str, value: &str) {
-    markup.push(' ');
-    markup.push_str(name);
-    markup.push('=');
-    markup.push('"');
-    encode_double_quoted_attribute_to_string(value, markup);
-    markup.push('"');
+fn push_icon_attrs(out: &mut String, attrs: &[IconAttrPair]) -> Result<(), IconPackError> {
+    for attr in attrs {
+        let name = normalize_svg_attr_name(&attr.name);
+        if !is_qname(name) {
+            return Err(IconPackError::InvalidGlyph(
+                "invalid XML attribute name".into(),
+            ));
+        }
+        push_attribute(out, name, &attr.value);
+    }
+    Ok(())
 }
 
-fn render_packed_icon_layer(layer: &PackedIconLayer, force_group: bool, out: &mut String) {
-    let layer_name = layer.name.trim();
+fn render_packed_icon_layer(
+    layer: &PackedIconLayer,
+    force_group: bool,
+    out: &mut String,
+) -> Result<(), IconPackError> {
+    let layer_name = layer.name.as_str();
     let wrap_group = force_group || !layer_name.is_empty();
     if wrap_group {
         out.push_str("<g");
         if !layer_name.is_empty() {
-            push_markup_attr(out, "data-icon-layer", layer_name);
+            push_attribute(out, "data-icon-layer", layer_name);
         }
         out.push('>');
     }
@@ -1125,20 +1138,14 @@ fn render_packed_icon_layer(layer: &PackedIconLayer, force_group: bool, out: &mu
         IconLayerData::Paths(paths) => {
             for path in paths {
                 out.push_str("<path");
-                push_markup_attr(out, "d", path.d.as_str());
-                for attr in &path.attrs {
-                    push_markup_attr(
-                        out,
-                        normalize_svg_attr_name(&attr.name),
-                        attr.value.as_str(),
-                    );
-                }
+                push_attribute(out, "d", path.d.as_str());
+                push_icon_attrs(out, &path.attrs)?;
                 out.push_str("/>");
             }
         }
         IconLayerData::Nodes(nodes) => {
             for node in nodes {
-                render_packed_icon_node(node, out);
+                render_packed_icon_node(node, out)?;
             }
         }
     }
@@ -1146,23 +1153,23 @@ fn render_packed_icon_layer(layer: &PackedIconLayer, force_group: bool, out: &mu
     if wrap_group {
         out.push_str("</g>");
     }
+    Ok(())
 }
 
-fn render_packed_icon_node(node: &IconNodeArtifact, out: &mut String) {
+fn render_packed_icon_node(node: &IconNodeArtifact, out: &mut String) -> Result<(), IconPackError> {
+    if !is_qname(&node.tag) {
+        return Err(IconPackError::InvalidGlyph(
+            "invalid XML element name".into(),
+        ));
+    }
     out.push('<');
     out.push_str(node.tag.as_str());
-    for attr in &node.attrs {
-        push_markup_attr(
-            out,
-            normalize_svg_attr_name(&attr.name),
-            attr.value.as_str(),
-        );
-    }
+    push_icon_attrs(out, &node.attrs)?;
     let has_text = node.text.as_ref().is_some_and(|text| !text.is_empty());
     let has_children = !node.children.is_empty();
     if !has_text && !has_children {
         out.push_str("/>");
-        return;
+        return Ok(());
     }
 
     out.push('>');
@@ -1170,11 +1177,12 @@ fn render_packed_icon_node(node: &IconNodeArtifact, out: &mut String) {
         encode_text_to_string(text, out);
     }
     for child in &node.children {
-        render_packed_icon_node(child, out);
+        render_packed_icon_node(child, out)?;
     }
     out.push_str("</");
     out.push_str(node.tag.as_str());
     out.push('>');
+    Ok(())
 }
 
 fn normalize_svg_attr_name(name: &str) -> &str {

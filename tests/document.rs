@@ -26,6 +26,107 @@ fn assert_golden(name: &str, actual: &str) {
 }
 
 #[test]
+fn rejects_invalid_xml_attribute_names_on_the_root() {
+    for name in [
+        "",
+        " ",
+        " leading",
+        "trailing ",
+        "two names",
+        "bad\tname",
+        "1st",
+        "-a",
+        ".a",
+        "a=b",
+        "a\"b",
+        "a'b",
+        "a/b",
+        "a>b",
+        "a<b",
+        "a\0b",
+        ":a",
+        "a:",
+        "a:b:c",
+        "a:0",
+        "\u{300}a",
+        "\u{37e}",
+        "\u{f0000}",
+    ] {
+        let doc = SvgDocument::new().with_attr(name, "");
+        assert!(
+            matches!(
+                lower_document(&doc, SvgDocumentWriteCfg::default()),
+                Err(rs_svg::SvgError::InvalidAttribute(_))
+            ),
+            "accepted {name:?}"
+        );
+    }
+}
+
+#[test]
+fn rejects_invalid_xml_attribute_names_in_nested_content() {
+    let mut style = SvgNodeStyle::new();
+    style.attrs.push(rs_svg::SvgAttr::new("two names", "value"));
+    let animation = rs_svg::SvgAnimation::new("opacity", "1s").with_attr(".bad", "");
+    let defs = SvgDefs {
+        filters: vec![
+            SvgFilterDef::new("filter").with_primitive(
+                SvgFilterPrimitive::merge()
+                    .with_child(SvgFilterPrimitive::merge_node().with_attr("bad:", "value")),
+            ),
+        ],
+        ..SvgDefs::default()
+    };
+    let path = SvgPathArtifact::new(None, SvgPathData::new("M0 0L1 1").unwrap(), false)
+        .with_attr("bad/name", "value");
+    for doc in [
+        SvgDocument::new().with_node(SvgDocumentNode::Text(
+            SvgTextNode::new(0., 0., "t").with_style(style),
+        )),
+        SvgDocument::new().with_node(SvgDocumentNode::Group(
+            SvgGroupNode::new(vec![]).with_style(SvgNodeStyle::new().with_animation(animation)),
+        )),
+        SvgDocument::new().with_defs(defs),
+        SvgDocument::new().with_node(SvgDocumentNode::Path(path.clone())),
+    ] {
+        assert!(matches!(
+            lower_document(&doc, SvgDocumentWriteCfg::new()),
+            Err(rs_svg::SvgError::InvalidAttribute(_))
+        ));
+    }
+    let paths = SvgPathSet::new(vec![path]).unwrap();
+    assert!(matches!(
+        rs_svg::lower_path_set(&paths, SvgLowerCfg::default()),
+        Err(rs_svg::SvgError::InvalidAttribute(_))
+    ));
+}
+
+#[test]
+fn xml_attribute_values_round_trip_including_empty_and_whitespace() {
+    let value = "  <&\"  \t\r\n\u{a0}  ";
+    let doc = SvgDocument::new()
+        .with_attr("xmlns:meta", "urn:test")
+        .with_attr("meta:名", value)
+        .with_attr("_e\u{301}·1", "")
+        .with_node(SvgDocumentNode::Link(
+            rs_svg::SvgLinkNode::new("#id", vec![])
+                .with_download("")
+                .with_title(" \t  "),
+        ));
+    for minify in [false, true] {
+        let output = lower_document(&doc, SvgDocumentWriteCfg::new().with_minify(minify)).unwrap();
+        let xml = roxmltree::Document::parse(&output.markup).unwrap();
+        let root = xml.root_element();
+        assert_eq!(root.attribute(("urn:test", "名")), Some(value));
+        assert_eq!(root.attribute("_e\u{301}·1"), Some(""));
+        let link = root.first_element_child().unwrap();
+        assert_eq!(link.attribute("download"), Some(""));
+        assert_eq!(link.attribute("title"), Some(" \t  "));
+        assert_eq!(link.attribute("target"), None);
+    }
+}
+
+#[test]
 #[allow(clippy::too_many_lines)]
 fn lower_document_with_typed_filters_and_symbols_matches_the_production_golden() {
     let symbol = symbol_from_nodes(
