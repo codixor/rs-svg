@@ -361,9 +361,9 @@ dependencies = [
 
 [[package]]
 name = "rs-html"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6466685df1570d5106ea82e9fba0ea602c258efb5062c2b6512d387b506959c"
+checksum = "ec799cc5323dc812bb5455ebb12ce8d6e7daa54344f8de3eeac89b6e1542b2e4"
 dependencies = [
  "compact_str",
  "itoa",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "rs-svg"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "base64",
  "bytemuck",
