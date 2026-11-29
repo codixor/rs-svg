@@ -43,7 +43,7 @@ zerocopy = { version = "0.8.66", default-features = false, features = ["derive"]
 bytemuck = { version = "1.25.2", default-features = false, features = ["derive"] }
 geo = { version = "0.33.1", default-features = false, optional = true }
 resvg = { version = "0.50.0", optional = true }
-usvg = { version = "0.50.0", default-features = false, optional = true }
+usvg = { version = "0.50.0", default-features = false, features = ["writer"], optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "html_reports", "plotters"] }

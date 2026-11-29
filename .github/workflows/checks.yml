@@ -27,6 +27,7 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo nextest run --locked --workspace --all-features
       - run: cargo nextest run --locked --workspace --no-default-features
+      - run: cargo check --locked --no-default-features --features usvg-adapter
       - name: Verify the icon manifest matches its source assets
         run: |
           python3 tools/generate_icon_manifest.py
