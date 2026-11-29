@@ -73,6 +73,15 @@ impl SvgNodeMeta {
         }
     }
 
+    pub(crate) fn presentation_value(&self, property: &str) -> Option<&str> {
+        inline_style_value(self.style.as_deref(), property).or_else(|| {
+            self.attrs
+                .iter()
+                .find(|attr| attr.name == property)
+                .map(|attr| attr.value.trim())
+        })
+    }
+
     pub fn parsed_transform(&self) -> Result<Option<SvgTransformList>, SvgError> {
         self.transform
             .as_deref()
@@ -89,6 +98,13 @@ impl SvgNodeMeta {
             self.attrs.push(SvgAttr::new(name, value));
         }
     }
+}
+
+pub(crate) fn inline_style_value<'a>(style: Option<&'a str>, property: &str) -> Option<&'a str> {
+    simplecss::DeclarationTokenizer::from(style?)
+        .filter(|decl| decl.name.eq_ignore_ascii_case(property))
+        .max_by_key(|decl| decl.important)
+        .map(|decl| decl.value)
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -200,152 +216,161 @@ pub enum SvgPathCommand {
 }
 
 pub fn parse_path_commands(data: &SvgPathData) -> Result<Vec<SvgPathCommand>, SvgError> {
-    let source = data.as_str().trim();
-    if source.is_empty() {
+    use svgtypes::PathSegment as Seg;
+    let text = data.as_str();
+    let mut commands = Vec::new();
+    let mut current = kurbo::Point::ORIGIN;
+    let mut start = current;
+    let mut cubic_control = None;
+    let mut quadratic_control = None;
+    for segment in svgtypes::PathParser::from(text) {
+        let segment = segment.map_err(|error| path_error(error, text))?;
+        let coord = |x, y| {
+            if segment.is_abs() {
+                kurbo::Point::new(x, y)
+            } else {
+                current + kurbo::Vec2::new(x, y)
+            }
+        };
+        let previous_cubic = cubic_control.take();
+        let previous_quadratic = quadratic_control.take();
+        let cmd = match segment {
+            Seg::MoveTo { x, y, .. } => {
+                current = coord(x, y);
+                start = current;
+                SvgPathCommand::MoveTo(path_point(current)?)
+            }
+            Seg::LineTo { x, y, .. } => {
+                current = coord(x, y);
+                SvgPathCommand::LineTo(path_point(current)?)
+            }
+            Seg::HorizontalLineTo { x, .. } => {
+                current.x = coord(x, 0.0).x;
+                SvgPathCommand::LineTo(path_point(current)?)
+            }
+            Seg::VerticalLineTo { y, .. } => {
+                current.y = coord(0.0, y).y;
+                SvgPathCommand::LineTo(path_point(current)?)
+            }
+            Seg::CurveTo { x2, y2, x, y, .. } | Seg::SmoothCurveTo { x2, y2, x, y, .. } => {
+                let c1 = if let Seg::CurveTo { x1, y1, .. } = segment {
+                    coord(x1, y1)
+                } else {
+                    current + (current - previous_cubic.unwrap_or(current))
+                };
+                let c2 = coord(x2, y2);
+                cubic_control = Some(c2);
+                current = coord(x, y);
+                SvgPathCommand::CubicTo {
+                    c1: path_point(c1)?,
+                    c2: path_point(c2)?,
+                    point: path_point(current)?,
+                }
+            }
+            Seg::Quadratic { x, y, .. } | Seg::SmoothQuadratic { x, y, .. } => {
+                let control = if let Seg::Quadratic { x1, y1, .. } = segment {
+                    coord(x1, y1)
+                } else {
+                    current + (current - previous_quadratic.unwrap_or(current))
+                };
+                quadratic_control = Some(control);
+                current = coord(x, y);
+                SvgPathCommand::QuadraticTo {
+                    control: path_point(control)?,
+                    point: path_point(current)?,
+                }
+            }
+            Seg::EllipticalArc {
+                rx,
+                ry,
+                x_axis_rotation,
+                large_arc,
+                sweep,
+                x,
+                y,
+                ..
+            } => {
+                let to = coord(x, y);
+                append_arc(
+                    &mut commands,
+                    kurbo::SvgArc {
+                        from: current,
+                        to,
+                        radii: kurbo::Vec2::new(rx, ry),
+                        x_rotation: x_axis_rotation.to_radians(),
+                        large_arc,
+                        sweep,
+                    },
+                )?;
+                current = to;
+                continue;
+            }
+            Seg::ClosePath { .. } => {
+                current = start;
+                SvgPathCommand::ClosePath
+            }
+        };
+        commands.push(cmd);
+    }
+    if commands.is_empty() {
         return Err(SvgError::EmptyPathData);
     }
-
-    let bytes = source.as_bytes();
-    let mut i = 0usize;
-    let mut commands = Vec::new();
-    let mut current = SvgPoint::new(0.0, 0.0);
-    let mut start = SvgPoint::new(0.0, 0.0);
-    let mut last_cmd: Option<u8> = None;
-
-    while i < bytes.len() {
-        skip_separators(bytes, &mut i);
-        if i >= bytes.len() {
-            break;
-        }
-
-        let byte = bytes[i];
-        let is_command = (byte as char).is_ascii_alphabetic();
-        let command = if is_command {
-            i += 1;
-            last_cmd = Some(byte);
-            byte
-        } else if let Some(previous) = last_cmd {
-            previous
-        } else {
-            return Err(SvgError::InvalidPathSyntax(i));
-        };
-
-        if !matches!(command, b'Z' | b'z') && !peek_number(bytes, &mut i) {
-            return Err(SvgError::InvalidPathSyntax(i));
-        }
-
-        match command {
-            b'M' | b'm' => {
-                let relative = command == b'm';
-                let point = read_point(bytes, &mut i)?;
-                let absolute = if relative {
-                    SvgPoint::new(current.x + point.x, current.y + point.y)
-                } else {
-                    point
-                };
-                current = absolute;
-                start = absolute;
-                commands.push(SvgPathCommand::MoveTo(absolute));
-
-                loop {
-                    let save = i;
-                    if !peek_number(bytes, &mut i) {
-                        i = save;
-                        break;
-                    }
-                    i = save;
-                    let point = read_point(bytes, &mut i)?;
-                    let absolute = if relative {
-                        SvgPoint::new(current.x + point.x, current.y + point.y)
-                    } else {
-                        point
-                    };
-                    current = absolute;
-                    commands.push(SvgPathCommand::LineTo(absolute));
-                }
-            }
-            b'L' | b'l' => {
-                let relative = command == b'l';
-                while peek_number(bytes, &mut i) {
-                    let point = read_point(bytes, &mut i)?;
-                    let absolute = if relative {
-                        SvgPoint::new(current.x + point.x, current.y + point.y)
-                    } else {
-                        point
-                    };
-                    current = absolute;
-                    commands.push(SvgPathCommand::LineTo(absolute));
-                    skip_separators(bytes, &mut i);
-                }
-            }
-            b'H' | b'h' => {
-                let relative = command == b'h';
-                while peek_number(bytes, &mut i) {
-                    let x = read_number(bytes, &mut i)?;
-                    let absolute_x = if relative { current.x + x } else { x };
-                    current = SvgPoint::new(absolute_x, current.y);
-                    commands.push(SvgPathCommand::LineTo(current));
-                    skip_separators(bytes, &mut i);
-                }
-            }
-            b'V' | b'v' => {
-                let relative = command == b'v';
-                while peek_number(bytes, &mut i) {
-                    let y = read_number(bytes, &mut i)?;
-                    let absolute_y = if relative { current.y + y } else { y };
-                    current = SvgPoint::new(current.x, absolute_y);
-                    commands.push(SvgPathCommand::LineTo(current));
-                    skip_separators(bytes, &mut i);
-                }
-            }
-            b'C' | b'c' => {
-                let relative = command == b'c';
-                while peek_number(bytes, &mut i) {
-                    let c1 = read_point(bytes, &mut i)?;
-                    let c2 = read_point(bytes, &mut i)?;
-                    let point = read_point(bytes, &mut i)?;
-                    let (c1, c2, point) = if relative {
-                        (
-                            SvgPoint::new(current.x + c1.x, current.y + c1.y),
-                            SvgPoint::new(current.x + c2.x, current.y + c2.y),
-                            SvgPoint::new(current.x + point.x, current.y + point.y),
-                        )
-                    } else {
-                        (c1, c2, point)
-                    };
-                    commands.push(SvgPathCommand::CubicTo { c1, c2, point });
-                    current = point;
-                    skip_separators(bytes, &mut i);
-                }
-            }
-            b'Q' | b'q' => {
-                let relative = command == b'q';
-                while peek_number(bytes, &mut i) {
-                    let control = read_point(bytes, &mut i)?;
-                    let point = read_point(bytes, &mut i)?;
-                    let (control, point) = if relative {
-                        (
-                            SvgPoint::new(current.x + control.x, current.y + control.y),
-                            SvgPoint::new(current.x + point.x, current.y + point.y),
-                        )
-                    } else {
-                        (control, point)
-                    };
-                    commands.push(SvgPathCommand::QuadraticTo { control, point });
-                    current = point;
-                    skip_separators(bytes, &mut i);
-                }
-            }
-            b'Z' | b'z' => {
-                last_cmd = None;
-                commands.push(SvgPathCommand::ClosePath);
-                current = start;
-            }
-            _ => return Err(SvgError::InvalidPathSyntax(i)),
-        }
-    }
-
     Ok(commands)
+}
+
+fn path_error(error: svgtypes::Error, text: &str) -> SvgError {
+    // svgtypes reports one-based character positions. Our public errors use byte offsets.
+    let byte = |pos: usize| {
+        text.char_indices()
+            .nth(pos.saturating_sub(1))
+            .map_or(text.len(), |(i, _)| i)
+    };
+    match error {
+        svgtypes::Error::InvalidNumber(pos) => SvgError::InvalidPathNumber(byte(pos)),
+        svgtypes::Error::InvalidChar(_, pos)
+        | svgtypes::Error::InvalidString(_, pos)
+        | svgtypes::Error::UnexpectedData(pos) => SvgError::InvalidPathSyntax(byte(pos)),
+        _ => SvgError::InvalidPathSyntax(text.len()),
+    }
+}
+
+fn path_point(p: kurbo::Point) -> Result<SvgPoint, SvgError> {
+    let p = SvgPoint::new(p.x as f32, p.y as f32);
+    if p.x.is_finite() && p.y.is_finite() {
+        Ok(p)
+    } else {
+        Err(SvgError::InvalidAttribute("path coordinate"))
+    }
+}
+
+fn append_arc(commands: &mut Vec<SvgPathCommand>, svg: kurbo::SvgArc) -> Result<(), SvgError> {
+    let endpoint = path_point(svg.to)?;
+    path_point(svg.radii.to_point())?;
+    if svg.from == svg.to {
+        return Ok(());
+    }
+    let Some(arc) = kurbo::Arc::from_svg_arc(&svg) else {
+        commands.push(SvgPathCommand::LineTo(endpoint));
+        return Ok(());
+    };
+    if !arc.radii.is_finite() || !arc.sweep_angle.is_finite() {
+        return Err(SvgError::InvalidAttribute("arc"));
+    }
+    // Bound subdivisions independently of coordinate scale, including large illustration canvases.
+    let tolerance = (arc.radii.x.max(arc.radii.y) * 1e-6).max(1e-6);
+    let mut curves = Vec::new();
+    arc.to_cubic_beziers(tolerance, |a, b, p| curves.push((a, b, p)));
+    if let Some(last) = curves.last_mut() {
+        last.2 = svg.to;
+    }
+    for (a, b, p) in curves {
+        commands.push(SvgPathCommand::CubicTo {
+            c1: path_point(a)?,
+            c2: path_point(b)?,
+            point: path_point(p)?,
+        });
+    }
+    Ok(())
 }
 
 #[must_use]
@@ -456,108 +481,4 @@ fn flush_path(current: &mut Vec<SvgPoint>, closed: bool, output: &mut Vec<(Vec<S
     } else {
         current.clear();
     }
-}
-
-fn skip_separators(bytes: &[u8], i: &mut usize) {
-    while *i < bytes.len() {
-        let ch = bytes[*i] as char;
-        if ch.is_ascii_whitespace() || ch == ',' {
-            *i += 1;
-        } else {
-            break;
-        }
-    }
-}
-
-fn peek_number(bytes: &[u8], i: &mut usize) -> bool {
-    skip_separators(bytes, i);
-    if *i >= bytes.len() {
-        return false;
-    }
-    let ch = bytes[*i] as char;
-    ch == '-' || ch == '+' || ch == '.' || ch.is_ascii_digit()
-}
-
-fn read_point(bytes: &[u8], i: &mut usize) -> Result<SvgPoint, SvgError> {
-    let x = read_number(bytes, i)?;
-    let y = read_number(bytes, i)?;
-    Ok(SvgPoint::new(x, y))
-}
-
-fn read_number(bytes: &[u8], i: &mut usize) -> Result<f32, SvgError> {
-    skip_separators(bytes, i);
-    let start = *i;
-    if start >= bytes.len() {
-        return Err(SvgError::InvalidPathNumber(start));
-    }
-
-    let mut cursor = start;
-    if cursor < bytes.len() {
-        let ch = bytes[cursor] as char;
-        if ch == '-' || ch == '+' {
-            cursor += 1;
-        }
-    }
-
-    let mut saw_digit = false;
-    while cursor < bytes.len() {
-        let ch = bytes[cursor] as char;
-        if ch.is_ascii_digit() {
-            saw_digit = true;
-            cursor += 1;
-        } else {
-            break;
-        }
-    }
-
-    if cursor < bytes.len() && bytes[cursor] as char == '.' {
-        cursor += 1;
-        while cursor < bytes.len() {
-            let ch = bytes[cursor] as char;
-            if ch.is_ascii_digit() {
-                saw_digit = true;
-                cursor += 1;
-            } else {
-                break;
-            }
-        }
-    }
-
-    if !saw_digit {
-        return Err(SvgError::InvalidPathNumber(start));
-    }
-
-    if cursor < bytes.len() {
-        let ch = bytes[cursor] as char;
-        if ch == 'e' || ch == 'E' {
-            cursor += 1;
-            if cursor < bytes.len() {
-                let ch = bytes[cursor] as char;
-                if ch == '-' || ch == '+' {
-                    cursor += 1;
-                }
-            }
-            let mut exponent_digits = 0usize;
-            while cursor < bytes.len() {
-                let ch = bytes[cursor] as char;
-                if ch.is_ascii_digit() {
-                    exponent_digits += 1;
-                    cursor += 1;
-                } else {
-                    break;
-                }
-            }
-            if exponent_digits == 0 {
-                return Err(SvgError::InvalidPathNumber(start));
-            }
-        }
-    }
-
-    let token = std::str::from_utf8(&bytes[start..cursor])
-        .map_err(|_| SvgError::InvalidPathNumber(start))?;
-    let value = token
-        .parse::<f32>()
-        .map_err(|_| SvgError::InvalidPathNumber(start))?;
-    *i = cursor;
-    Ok(value)
 }

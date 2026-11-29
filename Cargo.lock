@@ -989,7 +989,7 @@ dependencies = [
 
 [[package]]
 name = "rs-svg"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64",
  "bytemuck",
@@ -997,16 +997,20 @@ dependencies = [
  "flate2",
  "geo",
  "indoc",
+ "kurbo",
  "lru",
  "lz4_flex",
  "rapidhash",
  "resvg",
+ "roxmltree 0.21.2",
  "rs-html",
  "rs-mmap",
  "serde",
  "serde_json",
  "sha2",
+ "simplecss",
  "smallvec",
+ "svgtypes",
  "thiserror",
  "usvg",
  "zerocopy",

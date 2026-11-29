@@ -1,8 +1,8 @@
 use crate::export::{SvgCompressionCfg, minify_svg};
 use crate::ops::SvgPathWriteCfg;
 use crate::{
-    SvgBounds, SvgDocument, SvgDocumentNode, SvgDocumentWriteCfg, SvgError, SvgMorphFrame,
-    SvgPathSet, SvgSize, SvgViewBox, lower_document, parse_path_commands, parse_transform_list,
+    SvgAffine, SvgBounds, SvgDocument, SvgDocumentNode, SvgDocumentWriteCfg, SvgError,
+    SvgMorphFrame, SvgPathSet, SvgSize, SvgViewBox, parse_path_commands, parse_transform_list,
     path_bounds, rewrite_path_data, transform_commands,
 };
 
@@ -144,11 +144,7 @@ pub fn lower_morph_frame_document(
     frame: &SvgMorphFrame,
     cfg: SvgLowerCfg,
 ) -> Result<SvgDocument, SvgError> {
-    let bounds = if cfg.flatten_transforms {
-        bounds_for_path_set(&frame.paths, cfg)?
-    } else {
-        frame.bounds
-    };
+    let bounds = bounds_for_frame(frame, cfg)?;
     lower_path_set_document_inner(&frame.paths, bounds, cfg)
 }
 
@@ -164,11 +160,7 @@ pub fn lower_morph_frame(
     frame: &SvgMorphFrame,
     cfg: SvgLowerCfg,
 ) -> Result<LoweredSvgArtifact, SvgError> {
-    let bounds = if cfg.flatten_transforms {
-        bounds_for_path_set(&frame.paths, cfg)?
-    } else {
-        frame.bounds
-    };
+    let bounds = bounds_for_frame(frame, cfg)?;
     lower_path_set_inner(&frame.paths, bounds, cfg)
 }
 
@@ -178,13 +170,9 @@ fn lower_path_set_inner(
     cfg: SvgLowerCfg,
 ) -> Result<LoweredSvgArtifact, SvgError> {
     let document = lower_path_set_document_inner(paths, bounds, cfg)?;
-    let view_box = cfg.view_box.or_else(|| {
-        cfg.synthesize_view_box
-            .then_some(bounds)
-            .flatten()
-            .and_then(view_box_from_bounds)
-    });
-    let mut markup = lower_document(&document, document_write_cfg(cfg))?.markup;
+    let view_box = document.view_box;
+    let mut markup =
+        crate::export::write_document(&document, document_write_cfg(cfg), false)?.markup;
 
     if cfg.minify {
         markup = minify_svg(&markup, SvgCompressionCfg::default());
@@ -207,7 +195,7 @@ fn lower_path_set_document_inner(
         cfg.synthesize_view_box
             .then_some(bounds)
             .flatten()
-            .and_then(view_box_from_bounds)
+            .and_then(|bounds| view_box_from_bounds(bounds, cfg.path_write.precision))
     });
     let rewritten_paths = rewrite_paths_for_lowering(paths, cfg)?;
     let mut document = SvgDocument::new();
@@ -262,27 +250,70 @@ fn bounds_for_path_set(
     let mut all_points = Vec::new();
     for path in paths.as_slice() {
         let mut commands = parse_path_commands(&path.data)?;
-        if cfg.flatten_transforms
-            && let Some(raw) = path.meta.transform.as_deref()
-        {
-            let affine = parse_transform_list(raw)?.to_affine();
-            commands = transform_commands(&commands, affine);
+        let affine = path.meta.parsed_transform()?.map(|list| list.to_affine());
+        if let Some(transform) = affine {
+            commands = transform_commands(&commands, transform);
         }
-        let Some(bounds) = path_bounds(&commands, 16) else {
+        let Some(mut bounds) = path_bounds(&commands, 16) else {
             continue;
         };
+        if path
+            .meta
+            .presentation_value("stroke")
+            .is_some_and(|paint| paint != "none")
+        {
+            let width = path
+                .meta
+                .presentation_value("stroke-width")
+                .and_then(|width| crate::parse::resolve_length(width, "stroke-width", None).ok())
+                .filter(|width| width.is_finite() && *width >= 0.0)
+                .unwrap_or(1.0);
+            let stroke_transform = if cfg.flatten_transforms
+                || path.meta.presentation_value("vector-effect") == Some("non-scaling-stroke")
+            {
+                SvgAffine::identity()
+            } else {
+                affine.unwrap_or_else(SvgAffine::identity)
+            };
+            let dx = 0.5 * width * stroke_transform.a.hypot(stroke_transform.c);
+            let dy = 0.5 * width * stroke_transform.b.hypot(stroke_transform.d);
+            bounds.min.x -= dx;
+            bounds.max.x += dx;
+            bounds.min.y -= dy;
+            bounds.max.y += dy;
+        }
         all_points.push(bounds.min);
         all_points.push(bounds.max);
     }
     Ok(SvgBounds::from_points(&all_points))
 }
 
-fn view_box_from_bounds(bounds: SvgBounds) -> Option<SvgViewBox> {
+fn bounds_for_frame(
+    frame: &SvgMorphFrame,
+    cfg: SvgLowerCfg,
+) -> Result<Option<SvgBounds>, SvgError> {
+    if cfg.flatten_transforms
+        || frame.bounds.is_none()
+        || frame.paths.as_slice().iter().any(|path| {
+            path.meta.transform.is_some() || path.meta.presentation_value("stroke").is_some()
+        })
+    {
+        bounds_for_path_set(&frame.paths, cfg)
+    } else {
+        Ok(frame.bounds)
+    }
+}
+
+fn view_box_from_bounds(bounds: SvgBounds, precision: usize) -> Option<SvgViewBox> {
+    // Even at precision zero, both dimensions must serialize to a positive number.
+    let quantum = 10.0_f32.powi(-(precision.min(38) as i32));
+    let width = bounds.width().max(quantum);
+    let height = bounds.height().max(quantum);
     SvgViewBox::new(
-        bounds.min.x,
-        bounds.min.y,
-        bounds.width().max(f32::EPSILON),
-        bounds.height().max(f32::EPSILON),
+        bounds.min.x - (width - bounds.width()) * 0.5,
+        bounds.min.y - (height - bounds.height()) * 0.5,
+        width,
+        height,
     )
     .ok()
 }

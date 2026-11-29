@@ -27,12 +27,30 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo nextest run --locked --workspace --all-features
       - run: cargo nextest run --locked --workspace --no-default-features
-      - name: Check custom packs, individual icon families and a mixed bundle
+      - run: cargo check --locked --no-default-features --features usvg-adapter
+      - name: Verify the icon manifest matches its source assets
+        run: |
+          python3 tools/generate_icon_manifest.py
+          git diff --exit-code -- assets/icon_manifest.json
+      - name: Check icon feature gates on the build host and embedded families at runtime
         shell: bash
         run: |
-          for features in icon-pack icons-outlined icons-filled icons-twotone icons-loader icons-outlined,icons-loader; do
-            cargo test --locked --no-default-features --features "$features" --test icon_families
+          pkg=$(cargo pkgid --package rs-svg)
+          for features in default none icon-pack icons-outlined icons-filled icons-twotone icons-loader icons-outlined,icons-loader icons; do
+            case "$features" in
+              default) args=() ;;
+              none) args=(--no-default-features) ;;
+              *) args=(--no-default-features --features "$features") ;;
+            esac
+            out_dir=$(cargo test --locked "${args[@]}" --test icon_families --no-run --message-format=json |
+              jq -ser --arg pkg "$pkg" 'map(select(.reason == "build-script-executed" and .package_id == $pkg)) | .[0].out_dir')
+            case "$features" in
+              default|none|icon-pack) test ! -e "$out_dir/builtin_icon_pack.bin" ;;
+              *) test -s "$out_dir/builtin_icon_pack.bin" ;;
+            esac
+            RS_SVG_TEST_ICON_FEATURES="$features" cargo test --locked "${args[@]}" --test icon_families
           done
+          cargo test --locked --no-default-features --features icon-pack --test icon_pack
           cargo check --locked --no-default-features --features icon-pack --example resolve_manifest_icon
       - run: cargo test --locked --workspace --all-features --doc
       - run: cargo check --locked --workspace --all-features --benches

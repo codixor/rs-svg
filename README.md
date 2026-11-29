@@ -6,6 +6,14 @@ Parse SVG paths, build typed documents, transform geometry, and export SVG marku
 
 Install with `cargo add rs-svg` on Rust 1.100 or later. The default build includes the SVG APIs and skips icon-pack generation. The optional `render` and `usvg-adapter` features ignore external image paths. The raster output limit is 16,777,216 pixels. Icon and SVG pack blocks support up to 16 MiB of uncompressed data each. SVG can carry active content. Supply trusted element names, attributes and URLs when exporting markup for a browser.
 
+## Geometry and rendering
+
+`parse_svg` reads a well-formed SVG document and extracts paths and supported basic shapes in paint order. Group transforms are carried onto each extracted path. Use `SvgParseCfg::with_flattened_transforms(true)` to apply them to coordinates. Path geometry accepts SVG arc and smooth-curve commands. Lowering a path set with rewriting disabled preserves the authored path data.
+
+Absolute lengths use 96 CSS pixels per inch. Coordinate percentages need a viewport or view box. Root percentage sizes need an external viewport size supplied by the caller. Font-relative lengths require font metrics and return an error in the geometry extractor.
+
+The `render` feature uses system fonts by default. For reproducible labels, load the chosen fonts into a `SvgFontDatabase` and pass it to `render_svg_artifact_with_fonts`.
+
 ## Optional features
 
 | Feature | Capability |

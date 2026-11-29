@@ -336,7 +336,9 @@ fn build_subpairs(
         .map(|path| polyline_length(path))
         .sum::<f32>()
         .max(f32::EPSILON);
-    let mut remaining = cfg.points.max(from_subpaths.len().max(2));
+    // Every subpath needs both endpoints, even when the requested budget is smaller.
+    let extra = cfg.points.saturating_sub(2 * from_subpaths.len());
+    let mut remaining_extra = extra;
     let mut output = Vec::with_capacity(from_subpaths.len());
 
     for (subpath_index, (from, to)) in from_subpaths.iter().zip(to_subpaths.iter()).enumerate() {
@@ -344,14 +346,14 @@ fn build_subpairs(
             return Err(SvgError::MorphInsufficientGeometry(index));
         }
 
-        let points = if subpath_index + 1 == from_subpaths.len() {
-            remaining.max(2)
+        let share = if subpath_index + 1 == from_subpaths.len() {
+            remaining_extra
         } else {
-            let share = (polyline_length(from) / total) * cfg.points as f32;
-            let allocated = share.round().clamp(2.0, remaining as f32) as usize;
-            remaining = remaining.saturating_sub(allocated);
-            allocated.max(2)
+            let share = (polyline_length(from) / total) * extra as f32;
+            (share.round() as usize).min(remaining_extra)
         };
+        remaining_extra -= share;
+        let points = 2 + share;
 
         let mut from = resample_polyline(from, points);
         let mut to = resample_polyline(to, points);

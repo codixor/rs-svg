@@ -99,7 +99,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -314,7 +314,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -338,7 +338,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -362,7 +362,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -386,7 +386,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -848,7 +848,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -1098,7 +1098,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -1216,7 +1216,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -1572,7 +1572,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -1599,7 +1599,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -1945,7 +1945,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -3063,7 +3063,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "path",
@@ -3071,8 +3071,8 @@
                 "d": "M512 96        L784 240        V496        C784 704 648 848 512 912        C376 848 240 704 240 496        V240        L512 96 Z",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 64,
-                "strokeLinejoin": "round",
+                "stroke-width": 64,
+                "stroke-linejoin": "round",
                 "opacity": 0.55
               }
             },
@@ -3082,9 +3082,9 @@
                 "d": "M368 520 L472 624 L688 408",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 84,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
+                "stroke-width": 84,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
                 "opacity": 0.25
               },
               "children": [
@@ -3108,8 +3108,8 @@
                 "d": "M304 512 H720",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 44,
-                "strokeLinecap": "round",
+                "stroke-width": 44,
+                "stroke-linecap": "round",
                 "opacity": 0
               },
               "children": [
@@ -3135,7 +3135,7 @@
                 "r": 340,
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 32,
+                "stroke-width": 32,
                 "opacity": 0.06
               },
               "children": [
@@ -3169,7 +3169,7 @@
       "height": 256,
       "svgAttrs": {
         "role": "img",
-        "ariaLabel": "Checking"
+        "aria-label": "Checking"
       }
     },
     {
@@ -3362,7 +3362,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -3486,7 +3486,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -3510,7 +3510,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -3534,7 +3534,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -3590,7 +3590,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -3614,7 +3614,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -4173,7 +4173,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -4297,7 +4297,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -4331,7 +4331,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "circle",
@@ -4374,8 +4374,8 @@
                 "d": "M 392 684 Q 512 584 632 684",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
+                "stroke-width": 72,
+                "stroke-linecap": "round",
                 "opacity": 0.85
               },
               "children": [
@@ -4399,8 +4399,8 @@
                 "d": "M 304 596 Q 512 420 720 596",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
+                "stroke-width": 72,
+                "stroke-linecap": "round",
                 "opacity": 0.55
               },
               "children": [
@@ -4424,8 +4424,8 @@
                 "d": "M 216 508 Q 512 256 808 508",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
+                "stroke-width": 72,
+                "stroke-linecap": "round",
                 "opacity": 0.35
               },
               "children": [
@@ -4449,8 +4449,8 @@
                 "d": "M 200 540 H 824",
                 "fill": "none",
                 "stroke": "currentColor",
-                "strokeWidth": 36,
-                "strokeLinecap": "round",
+                "stroke-width": 36,
+                "stroke-linecap": "round",
                 "opacity": 0
               },
               "children": [
@@ -4475,7 +4475,7 @@
       "height": 256,
       "svgAttrs": {
         "role": "img",
-        "ariaLabel": "Connecting"
+        "aria-label": "Connecting"
       }
     },
     {
@@ -4489,7 +4489,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -5483,7 +5483,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -5517,7 +5517,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -5551,7 +5551,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -5837,7 +5837,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -5861,7 +5861,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -5959,7 +5959,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -6138,16 +6138,27 @@
       ],
       "layers": [
         {
-          "name": "layer-0",
-          "paths": [
+          "name": "",
+          "nodes": [
             {
-              "d": "M101.28 662c-10.65 0-19.53-3.3-26.63-9.89-7.1-6.6-10.65-14.7-10.65-24.32 0-9.89 3.65-18 10.96-24.31 7.3-6.32 16.42-9.48 27.35-9.48 11.06 0 20.1 3.2 27.14 9.58 7.03 6.39 10.55 14.46 10.55 24.21 0 10.03-3.58 18.24-10.76 24.63-7.17 6.39-16.49 9.58-27.96 9.58M458 657h-66.97l-121.4-185.35c-7.13-10.84-12.06-19-14.8-24.48h-.82c1.1 10.42 1.65 26.33 1.65 47.72V657H193V362h71.49l116.89 179.6a423.23 423.23 0 0114.79 24.06h.82c-1.1-6.86-1.64-20.37-1.64-40.53V362H458zM702 657H525V362h170.2v54.1H591.49v65.63H688v53.9h-96.52v67.47H702zM960 416.1h-83.95V657h-66.5V416.1H726V362h234z"
+              "tag": "g",
+              "attrs": {
+                "fill-opacity": ".88"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M101.28 662c-10.65 0-19.53-3.3-26.63-9.89-7.1-6.6-10.65-14.7-10.65-24.32 0-9.89 3.65-18 10.96-24.31 7.3-6.32 16.42-9.48 27.35-9.48 11.06 0 20.1 3.2 27.14 9.58 7.03 6.39 10.55 14.46 10.55 24.21 0 10.03-3.58 18.24-10.76 24.63-7.17 6.39-16.49 9.58-27.96 9.58M458 657h-66.97l-121.4-185.35c-7.13-10.84-12.06-19-14.8-24.48h-.82c1.1 10.42 1.65 26.33 1.65 47.72V657H193V362h71.49l116.89 179.6a423.23 423.23 0 0114.79 24.06h.82c-1.1-6.86-1.64-20.37-1.64-40.53V362H458zM702 657H525V362h170.2v54.1H591.49v65.63H688v53.9h-96.52v67.47H702zM960 416.1h-83.95V657h-66.5V416.1H726V362h234z"
+                  }
+                }
+              ]
             }
           ]
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -6798,51 +6809,24 @@
       ],
       "layers": [
         {
-          "name": "layer-0",
+          "name": "",
           "nodes": [
             {
-              "tag": "animateTransform",
-              "attrs": {
-                "attributeName": "transform",
-                "type": "scale",
-                "dur": "1600ms",
-                "repeatCount": "indefinite",
-                "values": "0.96;1.0;1.0;0.985;0.96",
-                "keyTimes": "0;0.16;0.70;0.90;1",
-                "calcMode": "spline",
-                "keySplines": "0.2 0.9 0.2 1;         0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1"
-              }
-            },
-            {
-              "tag": "circle",
-              "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 380,
-                "fill": "none",
-                "stroke": "currentColor",
-                "strokeWidth": 64,
-                "opacity": 0.22
-              },
+              "tag": "g",
               "children": [
                 {
-                  "tag": "animate",
+                  "tag": "animateTransform",
                   "attrs": {
-                    "attributeName": "opacity",
+                    "attributeName": "transform",
+                    "type": "scale",
                     "dur": "1600ms",
                     "repeatCount": "indefinite",
-                    "values": "0.22;0.22;0.22;0.0;0.22",
-                    "keyTimes": "0;0.70;0.86;0.93;1"
+                    "values": "0.96;1.0;1.0;0.985;0.96",
+                    "keyTimes": "0;0.16;0.70;0.90;1",
+                    "calcMode": "spline",
+                    "keySplines": "         0.2 0.9 0.2 1;         0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1       "
                   }
-                }
-              ]
-            },
-            {
-              "tag": "g",
-              "attrs": {
-                "transform": "rotate(-90 512 512)"
-              },
-              "children": [
+                },
                 {
                   "tag": "circle",
                   "attrs": {
@@ -6851,11 +6835,81 @@
                     "r": 380,
                     "fill": "none",
                     "stroke": "currentColor",
-                    "strokeWidth": 64,
-                    "strokeLinecap": "round",
-                    "strokeDasharray": 2387.6,
-                    "strokeDashoffset": 2387.6,
-                    "opacity": 0.95
+                    "stroke-width": 64,
+                    "opacity": 0.22
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "opacity",
+                        "dur": "1600ms",
+                        "repeatCount": "indefinite",
+                        "values": "0.22;0.22;0.22;0.0;0.22",
+                        "keyTimes": "0;0.70;0.86;0.93;1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "transform": "rotate(-90 512 512)"
+                  },
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 512,
+                        "cy": 512,
+                        "r": 380,
+                        "fill": "none",
+                        "stroke": "currentColor",
+                        "stroke-width": 64,
+                        "stroke-linecap": "round",
+                        "stroke-dasharray": 2387.6,
+                        "stroke-dashoffset": 2387.6,
+                        "opacity": 0.95
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "stroke-dashoffset",
+                            "dur": "1600ms",
+                            "repeatCount": "indefinite",
+                            "values": "2387.6;0;0;2387.6;2387.6",
+                            "keyTimes": "0;0.325;0.86;0.93;1",
+                            "calcMode": "spline",
+                            "keySplines": "             0.2 0.8 0.2 1;             0 0 1 1;             0.2 0.8 0.2 1;             0 0 1 1           "
+                          }
+                        },
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "dur": "1600ms",
+                            "repeatCount": "indefinite",
+                            "values": "0.95;0.95;0.95;0;0.95",
+                            "keyTimes": "0;0.86;0.88;0.93;1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M360 360 L664 664",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": 84,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "stroke-dasharray": 520,
+                    "stroke-dashoffset": 520,
+                    "opacity": 1
                   },
                   "children": [
                     {
@@ -6864,10 +6918,10 @@
                         "attributeName": "stroke-dashoffset",
                         "dur": "1600ms",
                         "repeatCount": "indefinite",
-                        "values": "2387.6;0;0;2387.6;2387.6",
-                        "keyTimes": "0;0.325;0.86;0.93;1",
+                        "values": "520;520;0;0;520;520",
+                        "keyTimes": "0;0.225;0.470;0.86;0.93;1",
                         "calcMode": "spline",
-                        "keySplines": "0.2 0.8 0.2 1;             0 0 1 1;             0.2 0.8 0.2 1;             0 0 1 1"
+                        "keySplines": "           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1         "
                       }
                     },
                     {
@@ -6876,38 +6930,61 @@
                         "attributeName": "opacity",
                         "dur": "1600ms",
                         "repeatCount": "indefinite",
-                        "values": "0.95;0.95;0.95;0;0.95",
-                        "keyTimes": "0;0.86;0.88;0.93;1"
+                        "values": "1;1;1;1;0;1",
+                        "keyTimes": "0;0.86;0.88;0.90;0.93;1"
                       }
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M360 360 L664 664",
-                "fill": "none",
-                "stroke": "currentColor",
-                "strokeWidth": 84,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
-                "strokeDasharray": 520,
-                "strokeDashoffset": 520,
-                "opacity": 1
-              },
-              "children": [
+                },
                 {
-                  "tag": "animate",
+                  "tag": "path",
                   "attrs": {
-                    "attributeName": "stroke-dashoffset",
+                    "d": "M664 360 L360 664",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": 84,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "stroke-dasharray": 520,
+                    "stroke-dashoffset": 520,
+                    "opacity": 1
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "stroke-dashoffset",
+                        "dur": "1600ms",
+                        "repeatCount": "indefinite",
+                        "values": "520;520;520;0;0;520",
+                        "keyTimes": "0;0.250;0.320;0.520;0.86;1",
+                        "calcMode": "spline",
+                        "keySplines": "           0 0 1 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0 0 1 1         "
+                      }
+                    },
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "opacity",
+                        "dur": "1600ms",
+                        "repeatCount": "indefinite",
+                        "values": "1;1;1;1;0;1",
+                        "keyTimes": "0;0.86;0.88;0.90;0.93;1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "animateTransform",
+                  "attrs": {
+                    "attributeName": "transform",
+                    "type": "rotate",
                     "dur": "1600ms",
                     "repeatCount": "indefinite",
-                    "values": "520;520;0;0;520;520",
-                    "keyTimes": "0;0.225;0.470;0.86;0.93;1",
+                    "values": "0 512 512; 0 512 512; -2 512 512; 2 512 512; -1 512 512; 0 512 512; 0 512 512",
+                    "keyTimes": "0;0.30;0.40;0.48;0.56;0.64;1",
                     "calcMode": "spline",
-                    "keySplines": "0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1"
+                    "keySplines": "         0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0 0 1 1       "
                   }
                 },
                 {
@@ -6916,72 +6993,11 @@
                     "attributeName": "opacity",
                     "dur": "1600ms",
                     "repeatCount": "indefinite",
-                    "values": "1;1;1;1;0;1",
-                    "keyTimes": "0;0.86;0.88;0.90;0.93;1"
+                    "values": "1;1;1;0;1",
+                    "keyTimes": "0;0.86;0.88;0.93;1"
                   }
                 }
               ]
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M664 360 L360 664",
-                "fill": "none",
-                "stroke": "currentColor",
-                "strokeWidth": 84,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
-                "strokeDasharray": 520,
-                "strokeDashoffset": 520,
-                "opacity": 1
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "stroke-dashoffset",
-                    "dur": "1600ms",
-                    "repeatCount": "indefinite",
-                    "values": "520;520;520;0;0;520",
-                    "keyTimes": "0;0.250;0.320;0.520;0.86;1",
-                    "calcMode": "spline",
-                    "keySplines": "0 0 1 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0 0 1 1"
-                  }
-                },
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "dur": "1600ms",
-                    "repeatCount": "indefinite",
-                    "values": "1;1;1;1;0;1",
-                    "keyTimes": "0;0.86;0.88;0.90;0.93;1"
-                  }
-                }
-              ]
-            },
-            {
-              "tag": "animateTransform",
-              "attrs": {
-                "attributeName": "transform",
-                "type": "rotate",
-                "dur": "1600ms",
-                "repeatCount": "indefinite",
-                "values": "0 512 512; 0 512 512; -2 512 512; 2 512 512; -1 512 512; 0 512 512; 0 512 512",
-                "keyTimes": "0;0.30;0.40;0.48;0.56;0.64;1",
-                "calcMode": "spline",
-                "keySplines": "0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1;         0 0 1 1"
-              }
-            },
-            {
-              "tag": "animate",
-              "attrs": {
-                "attributeName": "opacity",
-                "dur": "1600ms",
-                "repeatCount": "indefinite",
-                "values": "1;1;1;0;1",
-                "keyTimes": "0;0.86;0.88;0.93;1"
-              }
             }
           ]
         }
@@ -6990,7 +7006,7 @@
       "height": 256,
       "svgAttrs": {
         "role": "img",
-        "ariaLabel": "Error"
+        "aria-label": "Error"
       }
     },
     {
@@ -7264,7 +7280,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -7408,7 +7424,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -7750,7 +7766,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -7784,7 +7800,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -7818,7 +7834,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -7852,7 +7868,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -8223,7 +8239,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9453,7 +9469,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9594,7 +9610,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9628,7 +9644,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9832,7 +9848,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9944,7 +9960,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -9984,7 +10000,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -10127,7 +10143,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -10585,7 +10601,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -10634,7 +10650,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -11330,7 +11346,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -11472,7 +11488,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -11506,7 +11522,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -11540,7 +11556,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -11574,7 +11590,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -11869,7 +11885,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -11893,7 +11909,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -11940,7 +11956,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -12458,7 +12474,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -12473,7 +12489,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -12492,24 +12508,24 @@
                       "tag": "stop",
                       "attrs": {
                         "offset": "0%",
-                        "stopColor": "currentColor",
-                        "stopOpacity": 0.92
+                        "stop-color": "currentColor",
+                        "stop-opacity": 0.92
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": "60%",
-                        "stopColor": "currentColor",
-                        "stopOpacity": 0.45
+                        "stop-color": "currentColor",
+                        "stop-opacity": 0.45
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": "100%",
-                        "stopColor": "currentColor",
-                        "stopOpacity": 0.14
+                        "stop-color": "currentColor",
+                        "stop-opacity": 0.14
                       }
                     },
                     {
@@ -12533,89 +12549,92 @@
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "name": "anticon-loader-track",
-          "nodes": [
+            },
             {
-              "tag": "circle",
+              "tag": "g",
               "attrs": {
-                "cx": 32,
-                "cy": 32,
-                "r": 27,
-                "stroke": "currentColor",
-                "strokeWidth": 1.4,
-                "opacity": 0.7
-              }
-            }
-          ]
-        },
-        {
-          "name": "layer-1",
-          "nodes": [
-            {
-              "tag": "path",
-              "attrs": {
-                "fill": "url(#loader-blob-gradient)",
-                "d": "M32,8          C44,8 56,18 56,32          C56,46 44,56 32,56          C20,56 8,46 8,32          C8,18 20,8 32,8 Z"
+                "class": "anticon-loader-track"
               },
               "children": [
                 {
-                  "tag": "animate",
+                  "tag": "circle",
                   "attrs": {
-                    "attributeName": "d",
-                    "dur": "2.4s",
-                    "repeatCount": "indefinite",
-                    "calcMode": "spline",
-                    "keyTimes": "0;0.18;0.36;0.54;0.72;0.90;1",
-                    "keySplines": "0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1",
-                    "values": "M32,8 C44,8 56,18 56,32 C56,46 44,56 32,56 C20,56 8,46 8,32 C8,18 20,8 32,8 Z;           M32,7 C46,9 58,19 55,34 C52,50 40,56 30,56 C18,56 8,45 9,31 C10,17 19,5 32,7 Z;           M32,8 C43,7 55,20 56,32 C57,44 45,56 32,56 C19,56 7,44 8,32 C9,20 21,9 32,8 Z;           M32,9 C45,10 56,20 54,33 C52,47 42,57 31,56 C18,55 7,46 9,31 C11,18 20,8 32,9 Z;           M32,8 C44,9 55,18 56,31 C57,45 46,56 32,56 C18,56 7,45 8,32 C9,19 20,8 32,8 Z;           M32,7.5 C46,8.5 58,18 56,33 C54,49 42,56.5 30.5,56 C18,55.5 7.5,45 9,31 C10.5,17 19,6 32,7.5 Z;           M32,8 C44,8 56,18 56,32 C56,46 44,56 32,56 C20,56 8,46 8,32 C8,18 20,8 32,8 Z"
-                  }
-                },
-                {
-                  "tag": "animateTransform",
-                  "attrs": {
-                    "attributeName": "transform",
-                    "type": "rotate",
-                    "from": "0 32 32",
-                    "to": "360 32 32",
-                    "dur": "3.6s",
-                    "repeatCount": "indefinite"
-                  }
-                },
-                {
-                  "tag": "animateTransform",
-                  "attrs": {
-                    "attributeName": "transform",
-                    "additive": "sum",
-                    "type": "scale",
-                    "values": "1;1.02;0.99;1",
-                    "dur": "1.6s",
-                    "repeatCount": "indefinite"
+                    "cx": 32,
+                    "cy": 32,
+                    "r": 27,
+                    "stroke": "currentColor",
+                    "stroke-width": 1.4,
+                    "opacity": 0.7
                   }
                 }
               ]
             },
             {
-              "tag": "path",
-              "attrs": {
-                "d": "M18 24c6-10 20-12 28-6",
-                "stroke": "white",
-                "strokeOpacity": 0.24,
-                "strokeWidth": 4,
-                "strokeLinecap": "round"
-              },
+              "tag": "g",
               "children": [
                 {
-                  "tag": "animate",
+                  "tag": "path",
                   "attrs": {
-                    "attributeName": "stroke-opacity",
-                    "values": "0.16;0.28;0.16",
-                    "dur": "1.6s",
-                    "repeatCount": "indefinite"
-                  }
+                    "fill": "url(#loader-blob-gradient)",
+                    "d": "M32,8          C44,8 56,18 56,32          C56,46 44,56 32,56          C20,56 8,46 8,32          C8,18 20,8 32,8 Z"
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "d",
+                        "dur": "2.4s",
+                        "repeatCount": "indefinite",
+                        "calcMode": "spline",
+                        "keyTimes": "0;0.18;0.36;0.54;0.72;0.90;1",
+                        "keySplines": "           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1;           0.42 0 0.58 1",
+                        "values": "           M32,8 C44,8 56,18 56,32 C56,46 44,56 32,56 C20,56 8,46 8,32 C8,18 20,8 32,8 Z;           M32,7 C46,9 58,19 55,34 C52,50 40,56 30,56 C18,56 8,45 9,31 C10,17 19,5 32,7 Z;           M32,8 C43,7 55,20 56,32 C57,44 45,56 32,56 C19,56 7,44 8,32 C9,20 21,9 32,8 Z;           M32,9 C45,10 56,20 54,33 C52,47 42,57 31,56 C18,55 7,46 9,31 C11,18 20,8 32,9 Z;           M32,8 C44,9 55,18 56,31 C57,45 46,56 32,56 C18,56 7,45 8,32 C9,19 20,8 32,8 Z;           M32,7.5 C46,8.5 58,18 56,33 C54,49 42,56.5 30.5,56 C18,55.5 7.5,45 9,31 C10.5,17 19,6 32,7.5 Z;           M32,8 C44,8 56,18 56,32 C56,46 44,56 32,56 C20,56 8,46 8,32 C8,18 20,8 32,8 Z         "
+                      }
+                    },
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "type": "rotate",
+                        "from": "0 32 32",
+                        "to": "360 32 32",
+                        "dur": "3.6s",
+                        "repeatCount": "indefinite"
+                      }
+                    },
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "additive": "sum",
+                        "type": "scale",
+                        "values": "1;1.02;0.99;1",
+                        "dur": "1.6s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M18 24c6-10 20-12 28-6",
+                    "stroke": "white",
+                    "stroke-opacity": 0.24,
+                    "stroke-width": 4,
+                    "stroke-linecap": "round"
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "stroke-opacity",
+                        "values": "0.16;0.28;0.16",
+                        "dur": "1.6s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -12626,7 +12645,7 @@
       "height": 256,
       "svgAttrs": {
         "fill": "none",
-        "ariaLabel": "liquid-blob",
+        "aria-label": "liquid-blob",
         "role": "img"
       }
     },
@@ -12765,7 +12784,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -12822,7 +12841,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -12862,7 +12881,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -13338,7 +13357,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13362,7 +13381,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13377,7 +13396,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -13866,7 +13885,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13890,7 +13909,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13937,7 +13956,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13961,7 +13980,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -13976,7 +13995,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -14010,7 +14029,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -14044,7 +14063,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -14175,7 +14194,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -14230,7 +14249,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -14254,7 +14273,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -14291,54 +14310,62 @@
       ],
       "layers": [
         {
-          "name": "anticon-loader-track",
+          "name": "",
           "nodes": [
             {
-              "tag": "circle",
+              "tag": "g",
               "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 384,
-                "stroke": "currentColor",
-                "strokeWidth": 64,
-                "opacity": 0.28
-              }
-            }
-          ]
-        },
-        {
-          "name": "layer-1",
-          "nodes": [
-            {
-              "tag": "animateTransform",
-              "attrs": {
-                "attributeName": "transform",
-                "type": "rotate",
-                "from": "0 512 512",
-                "to": "360 512 512",
-                "dur": "1100ms",
-                "repeatCount": "indefinite"
-              }
+                "class": "anticon-loader-track"
+              },
+              "children": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 384,
+                    "stroke": "currentColor",
+                    "stroke-width": 64,
+                    "opacity": 0.28
+                  }
+                }
+              ]
             },
             {
-              "tag": "circle",
-              "attrs": {
-                "cx": 896,
-                "cy": 512,
-                "r": 98,
-                "fill": "currentColor",
-                "opacity": 0.95
-              }
-            },
-            {
-              "tag": "animate",
-              "attrs": {
-                "attributeName": "opacity",
-                "dur": "1100ms",
-                "repeatCount": "indefinite",
-                "values": "0.55;1;0.55",
-                "keyTimes": "0;0.5;1"
-              }
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "animateTransform",
+                  "attrs": {
+                    "attributeName": "transform",
+                    "type": "rotate",
+                    "from": "0 512 512",
+                    "to": "360 512 512",
+                    "dur": "1100ms",
+                    "repeatCount": "indefinite"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 896,
+                    "cy": 512,
+                    "r": 98,
+                    "fill": "currentColor",
+                    "opacity": 0.95
+                  }
+                },
+                {
+                  "tag": "animate",
+                  "attrs": {
+                    "attributeName": "opacity",
+                    "dur": "1100ms",
+                    "repeatCount": "indefinite",
+                    "values": "0.55;1;0.55",
+                    "keyTimes": "0;0.5;1"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -14348,7 +14375,7 @@
       "svgAttrs": {
         "fill": "none",
         "role": "img",
-        "ariaLabel": "Orbit loader"
+        "aria-label": "Orbit loader"
       }
     },
     {
@@ -14408,7 +14435,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -14936,7 +14963,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -14960,7 +14987,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -15536,7 +15563,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -15560,7 +15587,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -15653,34 +15680,45 @@
       ],
       "layers": [
         {
-          "name": "anticon-loader-track",
+          "name": "",
           "nodes": [
             {
-              "tag": "rect",
+              "tag": "g",
               "attrs": {
-                "x": 16,
-                "y": 112,
-                "width": 224,
-                "height": 32,
-                "rx": 16,
-                "fill": "currentColor"
-              }
-            }
-          ]
-        },
-        {
-          "name": "anticon-loader-progress-fill",
-          "nodes": [
+                "class": "anticon-loader-track"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 16,
+                    "y": 112,
+                    "width": 224,
+                    "height": 32,
+                    "rx": 16,
+                    "fill": "currentColor"
+                  }
+                }
+              ]
+            },
             {
-              "tag": "rect",
+              "tag": "g",
               "attrs": {
-                "x": 16,
-                "y": 112,
-                "width": 224,
-                "height": 32,
-                "rx": 16,
-                "fill": "currentColor"
-              }
+                "class": "anticon-loader-progress-fill"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 16,
+                    "y": 112,
+                    "width": 224,
+                    "height": 32,
+                    "rx": 16,
+                    "fill": "currentColor"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -15690,7 +15728,7 @@
       "svgAttrs": {
         "fill": "none",
         "role": "img",
-        "ariaLabel": "Progress bar loader"
+        "aria-label": "Progress bar loader"
       }
     },
     {
@@ -15704,7 +15742,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -15722,345 +15760,351 @@
                   }
                 }
               ]
-            }
-          ]
-        },
-        {
-          "name": "anticon-loader-track",
-          "nodes": [
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 96,
-                "fill": "currentColor"
-              }
             },
             {
-              "tag": "use",
+              "tag": "g",
               "attrs": {
-                "href": "#seg",
-                "x": 137,
-                "fill": "currentColor"
-              }
+                "class": "anticon-loader-track"
+              },
+              "children": [
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 96,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 137,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 178,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 219,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 260,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 301,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 342,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 383,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 424,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 465,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 506,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 547,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 588,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 629,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 670,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 711,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 752,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 793,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 834,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 875,
+                    "fill": "currentColor"
+                  }
+                }
+              ]
             },
             {
-              "tag": "use",
+              "tag": "g",
               "attrs": {
-                "href": "#seg",
-                "x": 178,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 219,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 260,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 301,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 342,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 383,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 424,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 465,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 506,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 547,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 588,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 629,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 670,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 711,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 752,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 793,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 834,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 875,
-                "fill": "currentColor"
-              }
-            }
-          ]
-        },
-        {
-          "name": "anticon-loader-progress-fill",
-          "nodes": [
-            {
-              "tag": "animate",
-              "attrs": {
-                "attributeName": "opacity",
-                "values": "0.70;1;0.70",
-                "dur": "1200ms",
-                "repeatCount": "indefinite"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 96,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 137,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 178,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 219,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 260,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 301,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 342,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 383,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 424,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 465,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 506,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 547,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 588,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 629,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 670,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 711,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 752,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 793,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 834,
-                "fill": "currentColor"
-              }
-            },
-            {
-              "tag": "use",
-              "attrs": {
-                "href": "#seg",
-                "x": 875,
-                "fill": "currentColor"
-              }
+                "class": "anticon-loader-progress-fill"
+              },
+              "children": [
+                {
+                  "tag": "animate",
+                  "attrs": {
+                    "attributeName": "opacity",
+                    "values": "0.70;1;0.70",
+                    "dur": "1200ms",
+                    "repeatCount": "indefinite"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 96,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 137,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 178,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 219,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 260,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 301,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 342,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 383,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 424,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 465,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 506,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 547,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 588,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 629,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 670,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 711,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 752,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 793,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 834,
+                    "fill": "currentColor"
+                  }
+                },
+                {
+                  "tag": "use",
+                  "attrs": {
+                    "href": "#seg",
+                    "x": 875,
+                    "fill": "currentColor"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -16070,7 +16114,7 @@
       "svgAttrs": {
         "fill": "none",
         "role": "img",
-        "ariaLabel": "Boxed progress loader"
+        "aria-label": "Boxed progress loader"
       }
     },
     {
@@ -16084,7 +16128,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -16104,14 +16148,14 @@
                       "tag": "stop",
                       "attrs": {
                         "offset": 0,
-                        "stopColor": "#f2f4f7"
+                        "stop-color": "#f2f4f7"
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 1,
-                        "stopColor": "#d7dde6"
+                        "stop-color": "#d7dde6"
                       }
                     }
                   ]
@@ -16124,7 +16168,7 @@
                     "y": "-80%",
                     "width": "140%",
                     "height": "260%",
-                    "colorInterpolationFilters": "sRGB"
+                    "color-interpolation-filters": "sRGB"
                   },
                   "children": [
                     {
@@ -16237,32 +16281,32 @@
                       "tag": "stop",
                       "attrs": {
                         "offset": 0,
-                        "stopColor": "#00c853",
-                        "stopOpacity": 0.25
+                        "stop-color": "#00c853",
+                        "stop-opacity": 0.25
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 0.35,
-                        "stopColor": "#00e676",
-                        "stopOpacity": 1
+                        "stop-color": "#00e676",
+                        "stop-opacity": 1
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 0.7,
-                        "stopColor": "#00c853",
-                        "stopOpacity": 0.65
+                        "stop-color": "#00c853",
+                        "stop-opacity": 0.65
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 1,
-                        "stopColor": "#00b248",
-                        "stopOpacity": 0.25
+                        "stop-color": "#00b248",
+                        "stop-opacity": 0.25
                       }
                     },
                     {
@@ -16293,7 +16337,7 @@
                     "y": "-120%",
                     "width": "160%",
                     "height": "340%",
-                    "colorInterpolationFilters": "sRGB"
+                    "color-interpolation-filters": "sRGB"
                   },
                   "children": [
                     {
@@ -16364,24 +16408,24 @@
                       "tag": "stop",
                       "attrs": {
                         "offset": 0,
-                        "stopColor": "#ffffff",
-                        "stopOpacity": 0.55
+                        "stop-color": "#ffffff",
+                        "stop-opacity": 0.55
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 0.55,
-                        "stopColor": "#ffffff",
-                        "stopOpacity": 0.1
+                        "stop-color": "#ffffff",
+                        "stop-opacity": "0.10"
                       }
                     },
                     {
                       "tag": "stop",
                       "attrs": {
                         "offset": 1,
-                        "stopColor": "#000000",
-                        "stopOpacity": 0
+                        "stop-color": "#000000",
+                        "stop-opacity": 0
                       }
                     }
                   ]
@@ -16413,6 +16457,60 @@
               }
             },
             {
+              "tag": "g",
+              "attrs": {
+                "clip-path": "url(#clipTrack)",
+                "filter": "url(#glow)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": -896,
+                    "y": 88,
+                    "width": 896,
+                    "height": 80,
+                    "rx": 40,
+                    "fill": "url(#gMove)"
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "x",
+                        "values": "-896;1024",
+                        "dur": "1.2s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": -512,
+                    "y": 104,
+                    "width": 512,
+                    "height": 48,
+                    "rx": 24,
+                    "fill": "#00e676",
+                    "opacity": 0.55
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "x",
+                        "values": "-512;1024",
+                        "dur": "1.0s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "tag": "rect",
               "attrs": {
                 "x": 64,
@@ -16425,56 +16523,6 @@
               }
             }
           ]
-        },
-        {
-          "name": "layer-0",
-          "nodes": [
-            {
-              "tag": "rect",
-              "attrs": {
-                "x": -896,
-                "y": 88,
-                "width": 896,
-                "height": 80,
-                "rx": 40,
-                "fill": "url(#gMove)"
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "x",
-                    "values": "-896;1024",
-                    "dur": "1.2s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            },
-            {
-              "tag": "rect",
-              "attrs": {
-                "x": -512,
-                "y": 104,
-                "width": 512,
-                "height": 48,
-                "rx": 24,
-                "fill": "#00e676",
-                "opacity": 0.55
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "x",
-                    "values": "-512;1024",
-                    "dur": "1.0s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            }
-          ]
         }
       ],
       "width": 256,
@@ -16482,7 +16530,7 @@
       "svgAttrs": {
         "fill": "none",
         "role": "img",
-        "ariaLabel": "loading"
+        "aria-label": "loading"
       }
     },
     {
@@ -16675,7 +16723,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "circle",
@@ -16704,7 +16752,7 @@
                 "cy": 512,
                 "r": 140,
                 "stroke": "currentColor",
-                "strokeWidth": 28,
+                "stroke-width": 28,
                 "opacity": 0
               },
               "children": [
@@ -16735,7 +16783,7 @@
                 "cy": 512,
                 "r": 140,
                 "stroke": "currentColor",
-                "strokeWidth": 28,
+                "stroke-width": 28,
                 "opacity": 0
               },
               "children": [
@@ -16768,7 +16816,7 @@
       "height": 256,
       "svgAttrs": {
         "fill": "none",
-        "ariaLabel": "pulse-point",
+        "aria-label": "pulse-point",
         "role": "img"
       }
     },
@@ -16869,7 +16917,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -17547,7 +17595,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -17850,58 +17898,66 @@
       ],
       "layers": [
         {
-          "name": "anticon-loader-track",
+          "name": "",
           "nodes": [
             {
-              "tag": "circle",
+              "tag": "g",
               "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 360,
-                "stroke": "currentColor",
-                "strokeWidth": 72,
-                "opacity": 0.22
-              }
-            }
-          ]
-        },
-        {
-          "name": "layer-1",
-          "nodes": [
-            {
-              "tag": "animateTransform",
-              "attrs": {
-                "attributeName": "transform",
-                "type": "rotate",
-                "from": "0 512 512",
-                "to": "360 512 512",
-                "dur": "1100ms",
-                "repeatCount": "indefinite"
-              }
+                "class": "anticon-loader-track"
+              },
+              "children": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 360,
+                    "stroke": "currentColor",
+                    "stroke-width": 72,
+                    "opacity": 0.22
+                  }
+                }
+              ]
             },
             {
-              "tag": "circle",
-              "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 360,
-                "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
-                "strokeDasharray": "340 220",
-                "opacity": 0.95,
-                "transform": "rotate(-90 512 512)"
-              }
-            },
-            {
-              "tag": "animate",
-              "attrs": {
-                "attributeName": "opacity",
-                "dur": "1100ms",
-                "repeatCount": "indefinite",
-                "values": "0.55;1;0.55",
-                "keyTimes": "0;0.5;1"
-              }
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "animateTransform",
+                  "attrs": {
+                    "attributeName": "transform",
+                    "type": "rotate",
+                    "from": "0 512 512",
+                    "to": "360 512 512",
+                    "dur": "1100ms",
+                    "repeatCount": "indefinite"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 360,
+                    "stroke": "currentColor",
+                    "stroke-width": 72,
+                    "stroke-linecap": "round",
+                    "stroke-dasharray": "340 220",
+                    "opacity": 0.95,
+                    "transform": "rotate(-90 512 512)"
+                  }
+                },
+                {
+                  "tag": "animate",
+                  "attrs": {
+                    "attributeName": "opacity",
+                    "dur": "1100ms",
+                    "repeatCount": "indefinite",
+                    "values": "0.55;1;0.55",
+                    "keyTimes": "0;0.5;1"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -17911,7 +17967,7 @@
       "svgAttrs": {
         "fill": "none",
         "role": "img",
-        "ariaLabel": "Ring dash loader"
+        "aria-label": "Ring dash loader"
       }
     },
     {
@@ -17971,7 +18027,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -18106,7 +18162,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -18146,7 +18202,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -18195,7 +18251,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -18648,7 +18704,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -18682,133 +18738,75 @@
       ],
       "layers": [
         {
-          "name": "anticon-loader-track",
+          "name": "",
           "nodes": [
             {
-              "tag": "circle",
+              "tag": "g",
               "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 360,
-                "stroke": "currentColor",
-                "strokeWidth": 56
-              }
-            }
-          ]
-        },
-        {
-          "name": "layer-1",
-          "nodes": [
-            {
-              "tag": "circle",
-              "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 360,
-                "stroke": "currentColor",
-                "strokeWidth": 56,
-                "strokeLinecap": "round",
-                "strokeDasharray": "120 120",
-                "opacity": 0.95,
-                "transform": "rotate(-90 512 512)"
+                "class": "anticon-loader-track",
+                "opacity": 0.35
               },
               "children": [
                 {
-                  "tag": "animateTransform",
+                  "tag": "circle",
                   "attrs": {
-                    "attributeName": "transform",
-                    "type": "rotate",
-                    "from": "-90 512 512",
-                    "to": "270 512 512",
-                    "dur": "1.05s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "layer-2",
-          "nodes": [
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M176 512 L848 224 L640 832 L536 600 L176 512 Z",
-                "fill": "currentColor",
-                "opacity": 0.92
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "values": "0.82;0.98;0.82",
-                    "dur": "1.05s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M536 600 L848 224",
-                "stroke": "rgba(255,255,255,0.0)",
-                "strokeWidth": 0
-              }
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M536 600 L780 296",
-                "stroke": "currentColor",
-                "strokeWidth": 36,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
-                "opacity": 0.28
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "values": "0.18;0.36;0.18",
-                    "dur": "1.05s",
-                    "repeatCount": "indefinite"
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 360,
+                    "stroke": "currentColor",
+                    "stroke-width": 56
                   }
                 }
               ]
             },
             {
               "tag": "g",
-              "attrs": {
-                "opacity": 0.9
-              },
               "children": [
                 {
                   "tag": "circle",
                   "attrs": {
-                    "cx": 300,
-                    "cy": 560,
-                    "r": 18,
-                    "fill": "currentColor"
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 360,
+                    "stroke": "currentColor",
+                    "stroke-width": 56,
+                    "stroke-linecap": "round",
+                    "stroke-dasharray": "120 120",
+                    "opacity": 0.95,
+                    "transform": "rotate(-90 512 512)"
+                  },
+                  "children": [
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "type": "rotate",
+                        "from": "-90 512 512",
+                        "to": "270 512 512",
+                        "dur": "1.05s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M176 512 L848 224 L640 832 L536 600 L176 512 Z",
+                    "fill": "currentColor",
+                    "opacity": 0.92
                   },
                   "children": [
                     {
                       "tag": "animate",
                       "attrs": {
-                        "attributeName": "cx",
-                        "values": "300;420;300",
-                        "dur": "1.05s",
-                        "repeatCount": "indefinite"
-                      }
-                    },
-                    {
-                      "tag": "animate",
-                      "attrs": {
                         "attributeName": "opacity",
-                        "values": "0.15;0.9;0.15",
+                        "values": "0.82;0.98;0.82",
                         "dur": "1.05s",
                         "repeatCount": "indefinite"
                       }
@@ -18816,64 +18814,131 @@
                   ]
                 },
                 {
-                  "tag": "circle",
+                  "tag": "path",
                   "attrs": {
-                    "cx": 252,
-                    "cy": 584,
-                    "r": 14,
-                    "fill": "currentColor"
+                    "d": "M536 600 L848 224",
+                    "stroke": "rgba(255,255,255,0.0)",
+                    "stroke-width": 0
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M536 600 L780 296",
+                    "stroke": "currentColor",
+                    "stroke-width": 36,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "opacity": 0.28
                   },
                   "children": [
                     {
                       "tag": "animate",
                       "attrs": {
-                        "attributeName": "cx",
-                        "values": "252;380;252",
-                        "dur": "1.05s",
-                        "begin": "0.12s",
-                        "repeatCount": "indefinite"
-                      }
-                    },
-                    {
-                      "tag": "animate",
-                      "attrs": {
                         "attributeName": "opacity",
-                        "values": "0.12;0.75;0.12",
+                        "values": "0.18;0.36;0.18",
                         "dur": "1.05s",
-                        "begin": "0.12s",
                         "repeatCount": "indefinite"
                       }
                     }
                   ]
                 },
                 {
-                  "tag": "circle",
+                  "tag": "g",
                   "attrs": {
-                    "cx": 214,
-                    "cy": 610,
-                    "r": 10,
-                    "fill": "currentColor"
+                    "opacity": 0.9
                   },
                   "children": [
                     {
-                      "tag": "animate",
+                      "tag": "circle",
                       "attrs": {
-                        "attributeName": "cx",
-                        "values": "214;350;214",
-                        "dur": "1.05s",
-                        "begin": "0.24s",
-                        "repeatCount": "indefinite"
-                      }
+                        "cx": 300,
+                        "cy": 560,
+                        "r": 18,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "cx",
+                            "values": "300;420;300",
+                            "dur": "1.05s",
+                            "repeatCount": "indefinite"
+                          }
+                        },
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.15;0.9;0.15",
+                            "dur": "1.05s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
                     },
                     {
-                      "tag": "animate",
+                      "tag": "circle",
                       "attrs": {
-                        "attributeName": "opacity",
-                        "values": "0.10;0.65;0.10",
-                        "dur": "1.05s",
-                        "begin": "0.24s",
-                        "repeatCount": "indefinite"
-                      }
+                        "cx": 252,
+                        "cy": 584,
+                        "r": 14,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "cx",
+                            "values": "252;380;252",
+                            "dur": "1.05s",
+                            "begin": "0.12s",
+                            "repeatCount": "indefinite"
+                          }
+                        },
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.12;0.75;0.12",
+                            "dur": "1.05s",
+                            "begin": "0.12s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 214,
+                        "cy": 610,
+                        "r": 10,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "cx",
+                            "values": "214;350;214",
+                            "dur": "1.05s",
+                            "begin": "0.24s",
+                            "repeatCount": "indefinite"
+                          }
+                        },
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.10;0.65;0.10",
+                            "dur": "1.05s",
+                            "begin": "0.24s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -19221,7 +19286,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -19264,7 +19329,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -19288,7 +19353,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -19303,7 +19368,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -20010,7 +20075,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -20053,7 +20118,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -20077,7 +20142,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -20378,7 +20443,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -20412,7 +20477,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -20422,56 +20487,24 @@
                   "text": "/* nothing required; currentColor drives everything */"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "name": "layer-0",
-          "nodes": [
-            {
-              "tag": "animateTransform",
-              "attrs": {
-                "attributeName": "transform",
-                "type": "scale",
-                "additive": "replace",
-                "dur": "1600ms",
-                "repeatCount": "indefinite",
-                "values": "0.96;1.0;1.0;0.985;0.96",
-                "keyTimes": "0;0.16;0.70;0.90;1",
-                "calcMode": "spline",
-                "keySplines": "0.2 0.9 0.2 1;         0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1"
-              }
-            },
-            {
-              "tag": "circle",
-              "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 380,
-                "fill": "none",
-                "stroke": "currentColor",
-                "strokeWidth": 64,
-                "opacity": 0.22
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "dur": "1600ms",
-                    "repeatCount": "indefinite",
-                    "values": "0.22;0.22;0.22;0.0;0.22",
-                    "keyTimes": "0;0.70;0.86;0.93;1"
-                  }
-                }
-              ]
             },
             {
               "tag": "g",
-              "attrs": {
-                "transform": "rotate(-90 512 512)"
-              },
               "children": [
+                {
+                  "tag": "animateTransform",
+                  "attrs": {
+                    "attributeName": "transform",
+                    "type": "scale",
+                    "additive": "replace",
+                    "dur": "1600ms",
+                    "repeatCount": "indefinite",
+                    "values": "0.96;1.0;1.0;0.985;0.96",
+                    "keyTimes": "0;0.16;0.70;0.90;1",
+                    "calcMode": "spline",
+                    "keySplines": "         0.2 0.9 0.2 1;         0 0 1 1;         0.2 0.8 0.2 1;         0.2 0.8 0.2 1       "
+                  }
+                },
                 {
                   "tag": "circle",
                   "attrs": {
@@ -20480,11 +20513,81 @@
                     "r": 380,
                     "fill": "none",
                     "stroke": "currentColor",
-                    "strokeWidth": 64,
-                    "strokeLinecap": "round",
-                    "strokeDasharray": 2387.6,
-                    "strokeDashoffset": 2387.6,
-                    "opacity": 0.95
+                    "stroke-width": 64,
+                    "opacity": 0.22
+                  },
+                  "children": [
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "opacity",
+                        "dur": "1600ms",
+                        "repeatCount": "indefinite",
+                        "values": "0.22;0.22;0.22;0.0;0.22",
+                        "keyTimes": "0;0.70;0.86;0.93;1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "transform": "rotate(-90 512 512)"
+                  },
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 512,
+                        "cy": 512,
+                        "r": 380,
+                        "fill": "none",
+                        "stroke": "currentColor",
+                        "stroke-width": 64,
+                        "stroke-linecap": "round",
+                        "stroke-dasharray": 2387.6,
+                        "stroke-dashoffset": 2387.6,
+                        "opacity": 0.95
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "stroke-dashoffset",
+                            "dur": "1600ms",
+                            "repeatCount": "indefinite",
+                            "values": "2387.6;0;0;2387.6;2387.6",
+                            "keyTimes": "0;0.325;0.86;0.93;1",
+                            "calcMode": "spline",
+                            "keySplines": "             0.2 0.8 0.2 1;             0 0 1 1;             0.2 0.8 0.2 1;             0 0 1 1           "
+                          }
+                        },
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "dur": "1600ms",
+                            "repeatCount": "indefinite",
+                            "values": "0.95;0.95;0.95;0;0.95",
+                            "keyTimes": "0;0.86;0.88;0.93;1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M304 540 L456 692 L744 404",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": 84,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "stroke-dasharray": 900,
+                    "stroke-dashoffset": 900,
+                    "opacity": 1
                   },
                   "children": [
                     {
@@ -20493,10 +20596,10 @@
                         "attributeName": "stroke-dashoffset",
                         "dur": "1600ms",
                         "repeatCount": "indefinite",
-                        "values": "2387.6;0;0;2387.6;2387.6",
-                        "keyTimes": "0;0.325;0.86;0.93;1",
+                        "values": "900;900;0;0;900;900",
+                        "keyTimes": "0;0.225;0.4875;0.86;0.93;1",
                         "calcMode": "spline",
-                        "keySplines": "0.2 0.8 0.2 1;             0 0 1 1;             0.2 0.8 0.2 1;             0 0 1 1"
+                        "keySplines": "           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1         "
                       }
                     },
                     {
@@ -20505,39 +20608,45 @@
                         "attributeName": "opacity",
                         "dur": "1600ms",
                         "repeatCount": "indefinite",
-                        "values": "0.95;0.95;0.95;0;0.95",
-                        "keyTimes": "0;0.86;0.88;0.93;1"
+                        "values": "1;1;1;1;0;1",
+                        "keyTimes": "0;0.86;0.88;0.90;0.93;1"
                       }
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M304 540 L456 692 L744 404",
-                "fill": "none",
-                "stroke": "currentColor",
-                "strokeWidth": 84,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
-                "strokeDasharray": 900,
-                "strokeDashoffset": 900,
-                "opacity": 1
-              },
-              "children": [
+                },
                 {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "stroke-dashoffset",
-                    "dur": "1600ms",
-                    "repeatCount": "indefinite",
-                    "values": "900;900;0;0;900;900",
-                    "keyTimes": "0;0.225;0.4875;0.86;0.93;1",
-                    "calcMode": "spline",
-                    "keySplines": "0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1;           0.2 0.8 0.2 1;           0 0 1 1"
-                  }
+                  "tag": "g",
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 780,
+                        "cy": 330,
+                        "r": 18,
+                        "fill": "currentColor"
+                      }
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 812,
+                        "cy": 366,
+                        "r": 10,
+                        "fill": "currentColor",
+                        "opacity": 0.65
+                      }
+                    },
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "opacity",
+                        "dur": "1600ms",
+                        "repeatCount": "indefinite",
+                        "values": "0;0;0.18;0;0",
+                        "keyTimes": "0;0.325;0.45;0.60;1"
+                      }
+                    }
+                  ]
                 },
                 {
                   "tag": "animate",
@@ -20545,55 +20654,11 @@
                     "attributeName": "opacity",
                     "dur": "1600ms",
                     "repeatCount": "indefinite",
-                    "values": "1;1;1;1;0;1",
-                    "keyTimes": "0;0.86;0.88;0.90;0.93;1"
+                    "values": "1;1;1;0;1",
+                    "keyTimes": "0;0.86;0.88;0.93;1"
                   }
                 }
               ]
-            },
-            {
-              "tag": "g",
-              "children": [
-                {
-                  "tag": "circle",
-                  "attrs": {
-                    "cx": 780,
-                    "cy": 330,
-                    "r": 18,
-                    "fill": "currentColor"
-                  }
-                },
-                {
-                  "tag": "circle",
-                  "attrs": {
-                    "cx": 812,
-                    "cy": 366,
-                    "r": 10,
-                    "fill": "currentColor",
-                    "opacity": 0.65
-                  }
-                },
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "dur": "1600ms",
-                    "repeatCount": "indefinite",
-                    "values": "0;0;0.18;0;0",
-                    "keyTimes": "0;0.325;0.45;0.60;1"
-                  }
-                }
-              ]
-            },
-            {
-              "tag": "animate",
-              "attrs": {
-                "attributeName": "opacity",
-                "dur": "1600ms",
-                "repeatCount": "indefinite",
-                "values": "1;1;1;0;1",
-                "keyTimes": "0;0.86;0.88;0.93;1"
-              }
             }
           ]
         }
@@ -20602,7 +20667,7 @@
       "height": 256,
       "svgAttrs": {
         "role": "img",
-        "ariaLabel": "Success"
+        "aria-label": "Success"
       }
     },
     {
@@ -20625,7 +20690,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -20649,7 +20714,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21297,7 +21362,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21321,7 +21386,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21561,7 +21626,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -21684,7 +21749,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21708,7 +21773,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21732,7 +21797,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21747,7 +21812,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -21807,20 +21872,27 @@
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "name": "layer-0",
-          "paths": [
+            },
             {
-              "d": "M185.14 112L128 254.86V797.7h171.43V912H413.7L528 797.71h142.86l200-200V112zm314.29 428.57H413.7V310.21h85.72zm200 0H613.7V310.21h85.72z"
+              "tag": "g",
+              "attrs": {
+                "filter": "url(#a)",
+                "transform": "translate(9 9)"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M185.14 112L128 254.86V797.7h171.43V912H413.7L528 797.71h142.86l200-200V112zm314.29 428.57H413.7V310.21h85.72zm200 0H613.7V310.21h85.72z"
+                  }
+                }
+              ]
             }
           ]
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -21950,7 +22022,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -22293,210 +22365,222 @@
       ],
       "layers": [
         {
-          "name": "anticon-loader-track",
+          "name": "",
           "nodes": [
             {
-              "tag": "circle",
+              "tag": "g",
               "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 392,
-                "stroke": "currentColor",
-                "strokeWidth": 44
-              }
-            }
-          ]
-        },
-        {
-          "name": "layer-1",
-          "nodes": [
-            {
-              "tag": "circle",
-              "attrs": {
-                "cx": 512,
-                "cy": 512,
-                "r": 392,
-                "stroke": "currentColor",
-                "strokeWidth": 44,
-                "strokeLinecap": "round",
-                "strokeDasharray": "96 156",
-                "opacity": 0.9,
-                "transform": "rotate(-90 512 512)"
+                "class": "anticon-loader-track",
+                "opacity": 0.32
               },
               "children": [
                 {
-                  "tag": "animateTransform",
+                  "tag": "circle",
                   "attrs": {
-                    "attributeName": "transform",
-                    "type": "rotate",
-                    "from": "-90 512 512",
-                    "to": "270 512 512",
-                    "dur": "1.25s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "layer-2",
-          "nodes": [
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M360 704          H716          C782 704 832 654 832 592          C832 536 792 490 740 478          C726 372 636 296 528 296          C438 296 360 350 326 430          C254 446 200 508 200 584          C200 652 254 704 360 704 Z",
-                "stroke": "currentColor",
-                "strokeWidth": 52,
-                "strokeLinejoin": "round",
-                "strokeLinecap": "round",
-                "opacity": 0.9
-              },
-              "children": [
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "values": "0.75;0.98;0.75",
-                    "dur": "1.25s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "layer-3",
-          "nodes": [
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M512 688 V468",
-                "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
-                "opacity": 0.95
-              },
-              "children": [
-                {
-                  "tag": "animateTransform",
-                  "attrs": {
-                    "attributeName": "transform",
-                    "type": "translate",
-                    "values": "0 0; 0 -34; 0 0",
-                    "dur": "1.0s",
-                    "repeatCount": "indefinite"
-                  }
-                },
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "values": "0.75;1;0.75",
-                    "dur": "1.0s",
-                    "repeatCount": "indefinite"
-                  }
-                }
-              ]
-            },
-            {
-              "tag": "path",
-              "attrs": {
-                "d": "M408 540 L512 436 L616 540",
-                "stroke": "currentColor",
-                "strokeWidth": 72,
-                "strokeLinecap": "round",
-                "strokeLinejoin": "round",
-                "opacity": 0.95
-              },
-              "children": [
-                {
-                  "tag": "animateTransform",
-                  "attrs": {
-                    "attributeName": "transform",
-                    "type": "translate",
-                    "values": "0 0; 0 -34; 0 0",
-                    "dur": "1.0s",
-                    "repeatCount": "indefinite"
-                  }
-                },
-                {
-                  "tag": "animate",
-                  "attrs": {
-                    "attributeName": "opacity",
-                    "values": "0.75;1;0.75",
-                    "dur": "1.0s",
-                    "repeatCount": "indefinite"
+                    "cx": 512,
+                    "cy": 512,
+                    "r": 392,
+                    "stroke": "currentColor",
+                    "stroke-width": 44
                   }
                 }
               ]
             },
             {
               "tag": "g",
-              "attrs": {
-                "opacity": 0.85
-              },
               "children": [
                 {
                   "tag": "circle",
                   "attrs": {
-                    "cx": 458,
-                    "cy": 744,
-                    "r": 18,
-                    "fill": "currentColor"
-                  },
-                  "children": [
-                    {
-                      "tag": "animate",
-                      "attrs": {
-                        "attributeName": "opacity",
-                        "values": "0.2;0.95;0.2",
-                        "dur": "0.9s",
-                        "repeatCount": "indefinite"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "tag": "circle",
-                  "attrs": {
                     "cx": 512,
-                    "cy": 744,
-                    "r": 18,
-                    "fill": "currentColor"
+                    "cy": 512,
+                    "r": 392,
+                    "stroke": "currentColor",
+                    "stroke-width": 44,
+                    "stroke-linecap": "round",
+                    "stroke-dasharray": "96 156",
+                    "opacity": 0.9,
+                    "transform": "rotate(-90 512 512)"
+                  },
+                  "children": [
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "type": "rotate",
+                        "from": "-90 512 512",
+                        "to": "270 512 512",
+                        "dur": "1.25s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "opacity": 0.95
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M360 704          H716          C782 704 832 654 832 592          C832 536 792 490 740 478          C726 372 636 296 528 296          C438 296 360 350 326 430          C254 446 200 508 200 584          C200 652 254 704 360 704 Z",
+                    "stroke": "currentColor",
+                    "stroke-width": 52,
+                    "stroke-linejoin": "round",
+                    "stroke-linecap": "round",
+                    "opacity": 0.9
                   },
                   "children": [
                     {
                       "tag": "animate",
                       "attrs": {
                         "attributeName": "opacity",
-                        "values": "0.2;0.95;0.2",
-                        "dur": "0.9s",
-                        "begin": "0.12s",
+                        "values": "0.75;0.98;0.75",
+                        "dur": "1.25s",
+                        "repeatCount": "indefinite"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M512 688 V468",
+                    "stroke": "currentColor",
+                    "stroke-width": 72,
+                    "stroke-linecap": "round",
+                    "opacity": 0.95
+                  },
+                  "children": [
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "type": "translate",
+                        "values": "0 0; 0 -34; 0 0",
+                        "dur": "1.0s",
+                        "repeatCount": "indefinite"
+                      }
+                    },
+                    {
+                      "tag": "animate",
+                      "attrs": {
+                        "attributeName": "opacity",
+                        "values": "0.75;1;0.75",
+                        "dur": "1.0s",
                         "repeatCount": "indefinite"
                       }
                     }
                   ]
                 },
                 {
-                  "tag": "circle",
+                  "tag": "path",
                   "attrs": {
-                    "cx": 566,
-                    "cy": 744,
-                    "r": 18,
-                    "fill": "currentColor"
+                    "d": "M408 540 L512 436 L616 540",
+                    "stroke": "currentColor",
+                    "stroke-width": 72,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "opacity": 0.95
                   },
                   "children": [
+                    {
+                      "tag": "animateTransform",
+                      "attrs": {
+                        "attributeName": "transform",
+                        "type": "translate",
+                        "values": "0 0; 0 -34; 0 0",
+                        "dur": "1.0s",
+                        "repeatCount": "indefinite"
+                      }
+                    },
                     {
                       "tag": "animate",
                       "attrs": {
                         "attributeName": "opacity",
-                        "values": "0.2;0.95;0.2",
-                        "dur": "0.9s",
-                        "begin": "0.24s",
+                        "values": "0.75;1;0.75",
+                        "dur": "1.0s",
                         "repeatCount": "indefinite"
                       }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "opacity": 0.85
+                  },
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 458,
+                        "cy": 744,
+                        "r": 18,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.2;0.95;0.2",
+                            "dur": "0.9s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 512,
+                        "cy": 744,
+                        "r": 18,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.2;0.95;0.2",
+                            "dur": "0.9s",
+                            "begin": "0.12s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 566,
+                        "cy": 744,
+                        "r": 18,
+                        "fill": "currentColor"
+                      },
+                      "children": [
+                        {
+                          "tag": "animate",
+                          "attrs": {
+                            "attributeName": "opacity",
+                            "values": "0.2;0.95;0.2",
+                            "dur": "0.9s",
+                            "begin": "0.24s",
+                            "repeatCount": "indefinite"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -22669,7 +22753,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -22749,7 +22833,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -22988,7 +23072,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -23249,7 +23333,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -23273,7 +23357,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -23403,7 +23487,7 @@
       ],
       "layers": [
         {
-          "name": "main",
+          "name": "",
           "nodes": [
             {
               "tag": "defs",
@@ -23544,7 +23628,7 @@
         }
       ],
       "svgAttrs": {
-        "fillRule": "evenodd",
+        "fill-rule": "evenodd",
         "focusable": "false"
       }
     },
@@ -23559,18 +23643,35 @@
       ],
       "layers": [
         {
-          "name": "layer-0",
-          "paths": [
+          "name": "",
+          "nodes": [
             {
-              "d": "M823.11 912H200.9A88.9 88.9 0 01112 823.11V200.9A88.9 88.9 0 01200.89 112H823.1A88.9 88.9 0 01912 200.89V823.1A88.9 88.9 0 01823.11 912"
-            },
-            {
-              "d": "M740 735H596.94L286 291h143.06zm-126.01-37.65h56.96L412 328.65h-56.96z",
-              "fillRule": "nonzero"
-            },
-            {
-              "d": "M331.3 735L491 549.73 470.11 522 286 735zM521 460.39L541.21 489 715 289h-44.67z",
-              "fillRule": "nonzero"
+              "tag": "g",
+              "attrs": {
+                "fill-rule": "evenodd"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M823.11 912H200.9A88.9 88.9 0 01112 823.11V200.9A88.9 88.9 0 01200.89 112H823.1A88.9 88.9 0 01912 200.89V823.1A88.9 88.9 0 01823.11 912"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M740 735H596.94L286 291h143.06zm-126.01-37.65h56.96L412 328.65h-56.96z",
+                    "fill-rule": "nonzero"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M331.3 735L491 549.73 470.11 522 286 735zM521 460.39L541.21 489 715 289h-44.67z",
+                    "fill-rule": "nonzero"
+                  }
+                }
+              ]
             }
           ]
         }

@@ -106,7 +106,8 @@ impl SvgTransformList {
     pub fn to_affine(&self) -> SvgAffine {
         let mut out = SvgAffine::identity();
         for op in &self.0 {
-            out = out.then(op.to_affine());
+            // SVG post-multiplies each new operation into the current matrix.
+            out = op.to_affine().then(out);
         }
         out
     }
@@ -190,6 +191,14 @@ pub fn parse_transform_list(raw: &str) -> Result<SvgTransformList, SvgError> {
             _ => return Err(SvgError::InvalidAttribute("transform")),
         };
         ops.push(op);
+        skip_ws(bytes, &mut i);
+        if bytes.get(i) == Some(&b',') {
+            i += 1;
+            skip_ws(bytes, &mut i);
+            if i == bytes.len() {
+                return Err(SvgError::InvalidTransformSyntax(i));
+            }
+        }
     }
 
     Ok(SvgTransformList::new(ops))

@@ -1,22 +1,5 @@
-use std::path::Path;
-
-#[test]
-fn pack_file_is_generated_only_for_bundled_families() {
-    let bundled = cfg!(any(
-        feature = "icons-outlined",
-        feature = "icons-filled",
-        feature = "icons-twotone",
-        feature = "icons-loader"
-    ));
-    assert_eq!(
-        Path::new(env!("OUT_DIR"))
-            .join("builtin_icon_pack.bin")
-            .is_file(),
-        bundled
-    );
-}
-
 #[cfg(any(
+    feature = "icons",
     feature = "icons-outlined",
     feature = "icons-filled",
     feature = "icons-twotone",
@@ -33,12 +16,35 @@ fn pack_contains_exactly_the_enabled_families() {
     let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/builtin_icon_pack.bin"));
     let pack = IconPackRuntime::from_bytes(bytes.as_slice().into()).unwrap();
     let mut expected = 0;
-    for (variant, enabled) in [
-        (IconGlyphVariant::Outlined, cfg!(feature = "icons-outlined")),
-        (IconGlyphVariant::Filled, cfg!(feature = "icons-filled")),
-        (IconGlyphVariant::TwoTone, cfg!(feature = "icons-twotone")),
-        (IconGlyphVariant::Loader, cfg!(feature = "icons-loader")),
+    // CI passes its requested features so unexpected transitive families are caught too.
+    let requested = std::env::var("RS_SVG_TEST_ICON_FEATURES").ok();
+    for (variant, feature, enabled) in [
+        (
+            IconGlyphVariant::Outlined,
+            "icons-outlined",
+            cfg!(feature = "icons-outlined"),
+        ),
+        (
+            IconGlyphVariant::Filled,
+            "icons-filled",
+            cfg!(feature = "icons-filled"),
+        ),
+        (
+            IconGlyphVariant::TwoTone,
+            "icons-twotone",
+            cfg!(feature = "icons-twotone"),
+        ),
+        (
+            IconGlyphVariant::Loader,
+            "icons-loader",
+            cfg!(feature = "icons-loader"),
+        ),
     ] {
+        let enabled = requested
+            .as_ref()
+            .map_or(cfg!(feature = "icons") || enabled, |list| {
+                list.split(',').any(|f| f == "icons" || f == feature)
+            });
         let icons = manifest
             .icons
             .iter()

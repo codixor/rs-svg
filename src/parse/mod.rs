@@ -1,6 +1,9 @@
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
 use crate::{
-    SvgArtifact, SvgAttr, SvgError, SvgNodeMeta, SvgPathArtifact, SvgPathData, SvgPathId,
-    SvgPathSet, SvgPathWriteCfg, SvgPoint, SvgSize, SvgViewBox, emit_polyline_path_data,
+    SvgAffine, SvgArtifact, SvgAttr, SvgError, SvgNodeMeta, SvgPathArtifact, SvgPathData,
+    SvgPathId, SvgPathSet, SvgPathWriteCfg, SvgPoint, SvgSize, SvgViewBox, emit_polyline_path_data,
     parse_path_commands, parse_transform_list, transform_path_data,
 };
 
@@ -71,14 +74,25 @@ pub struct ParsedSvgArtifact {
 }
 
 pub fn parse_svg(source: SvgArtifact, cfg: SvgParseCfg) -> Result<ParsedSvgArtifact, SvgError> {
-    let markup = source.markup.as_str();
-    let svg_open = find_tag(markup, "svg").ok_or(SvgError::MissingSvgRoot)?;
-
-    let parsed_view_box = attribute_value(svg_open, "viewBox")
+    let document = roxmltree::Document::parse(source.markup.as_str())
+        .map_err(|_| SvgError::InvalidAttribute("SVG XML"))?;
+    let root = document.root_element();
+    if root.tag_name().name() != "svg" || !is_svg_element(root, true) {
+        return Err(SvgError::MissingSvgRoot);
+    }
+    let parsed_view_box = root
+        .attribute("viewBox")
         .map(parse_view_box)
         .transpose()?
         .flatten();
-    let parsed_size = parse_size_from_tag(svg_open)?;
+    let outer = Element {
+        node: root,
+        viewport: source.size,
+    };
+    let parsed_size = match (outer.length("width")?, outer.length("height")?) {
+        (Some(w), Some(h)) => Some(SvgSize::new(w, h)?),
+        _ => None,
+    };
     let resolved_view_box = if cfg.prefer_source_geometry {
         source.view_box.or(parsed_view_box)
     } else {
@@ -90,11 +104,13 @@ pub fn parse_svg(source: SvgArtifact, cfg: SvgParseCfg) -> Result<ParsedSvgArtif
         parsed_size.or(source.size)
     };
 
-    let mut paths = Vec::new();
-    collect_path_tags(markup, cfg, &mut paths)?;
-    if cfg.include_basic_shapes {
-        collect_basic_shape_tags(markup, cfg, &mut paths)?;
-    }
+    let viewport = resolved_view_box
+        .map(|v| SvgSize {
+            width: v.width,
+            height: v.height,
+        })
+        .or(resolved_size);
+    let paths = collect_paths(root, viewport, cfg)?;
     let paths = SvgPathSet::new(paths)?;
 
     Ok(ParsedSvgArtifact {
@@ -105,116 +121,232 @@ pub fn parse_svg(source: SvgArtifact, cfg: SvgParseCfg) -> Result<ParsedSvgArtif
     })
 }
 
-fn collect_path_tags(
-    markup: &str,
-    cfg: SvgParseCfg,
-    paths: &mut Vec<SvgPathArtifact>,
-) -> Result<(), SvgError> {
-    let mut remainder = markup;
-    while let Some(tag) = find_tag(remainder, "path") {
-        let d = attribute_value(tag, "d")
-            .ok_or(SvgError::EmptyPathData)
-            .and_then(SvgPathData::new)?;
-        if cfg.validate_path_data {
-            parse_path_commands(&d)?;
+#[derive(Clone, Copy)]
+struct Element<'a, 'input> {
+    node: roxmltree::Node<'a, 'input>,
+    viewport: Option<SvgSize>,
+}
+
+impl Element<'_, '_> {
+    fn length(self, name: &'static str) -> Result<Option<f32>, SvgError> {
+        self.node
+            .attribute(name)
+            .map(|raw| resolve_length(raw, name, self.viewport))
+            .transpose()
+    }
+
+    fn coord(self, name: &'static str) -> Result<f32, SvgError> {
+        Ok(self.length(name)?.unwrap_or(0.0))
+    }
+}
+
+fn is_svg_element(node: roxmltree::Node<'_, '_>, allow_unqualified: bool) -> bool {
+    match node.tag_name().namespace() {
+        Some(namespace) => namespace == "http://www.w3.org/2000/svg",
+        None => allow_unqualified,
+    }
+}
+
+fn combined(parent: Option<SvgAffine>, child: Option<SvgAffine>) -> Option<SvgAffine> {
+    match (parent, child) {
+        (Some(parent), Some(child)) => Some(child.then(parent)),
+        _ => child.or(parent),
+    }
+}
+
+// Inherited SVG paint properties carried by standalone geometry. Group opacity,
+// filters and clipping apply to composited groups and cannot be copied to each path.
+const INHERITED_PAINT: &[&str] = &[
+    "color",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "paint-order",
+    "stroke",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-width",
+];
+
+type Paint<'a> = Rc<BTreeMap<&'static str, &'a str>>;
+
+fn container_paint<'a>(mut parent: Paint<'a>, node: roxmltree::Node<'a, '_>) -> Paint<'a> {
+    for &key in INHERITED_PAINT {
+        let value = crate::path::inline_style_value(node.attribute("style"), key)
+            .or_else(|| node.attribute(key).map(str::trim));
+        if let Some(value) = value {
+            if value.eq_ignore_ascii_case("initial") {
+                Rc::make_mut(&mut parent).remove(key);
+            } else if !inherits(value) {
+                Rc::make_mut(&mut parent).insert(key, value);
+            }
         }
-        let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-        let closed = d.as_str().trim_end().ends_with(['z', 'Z']);
-        let meta = parse_meta(tag, "path", &["id", "d", "class", "style", "transform"])?;
-        let path = SvgPathArtifact::new(id, d, closed).with_meta(meta);
-        paths.push(maybe_flatten_path(path, cfg)?);
-
-        let Some(offset) = remainder.find(tag) else {
-            break;
-        };
-        let advance = offset + tag.len();
-        remainder = &remainder[advance..];
     }
-    Ok(())
+    parent
 }
 
-fn collect_basic_shape_tags(
-    markup: &str,
-    cfg: SvgParseCfg,
-    paths: &mut Vec<SvgPathArtifact>,
-) -> Result<(), SvgError> {
-    collect_shape(markup, "line", cfg, paths, parse_line_tag)?;
-    collect_shape(markup, "polyline", cfg, paths, parse_polyline_tag)?;
-    collect_shape(markup, "polygon", cfg, paths, parse_polygon_tag)?;
-    collect_shape(markup, "rect", cfg, paths, parse_rect_tag)?;
-    collect_shape(markup, "circle", cfg, paths, parse_circle_tag)?;
-    collect_shape(markup, "ellipse", cfg, paths, parse_ellipse_tag)?;
-    Ok(())
+fn inherits(value: &str) -> bool {
+    value.eq_ignore_ascii_case("inherit") || value.eq_ignore_ascii_case("unset")
 }
 
-fn collect_shape(
-    markup: &str,
-    name: &str,
-    cfg: SvgParseCfg,
-    paths: &mut Vec<SvgPathArtifact>,
-    parse: fn(&str, SvgParseCfg) -> Result<SvgPathArtifact, SvgError>,
-) -> Result<(), SvgError> {
-    let mut remainder = markup;
-    while let Some(tag) = find_tag(remainder, name) {
-        paths.push(parse(tag, cfg)?);
-        let Some(offset) = remainder.find(tag) else {
-            break;
+fn apply_inherited_paint(meta: &mut SvgNodeMeta, parent: &Paint<'_>) {
+    let mut resolved_keywords = Vec::new();
+    for &key in INHERITED_PAINT {
+        let local = meta.presentation_value(key);
+        let value = match local {
+            None => parent.get(key).copied(),
+            Some(v) if inherits(v) => parent.get(key).copied(),
+            Some(v) if v.eq_ignore_ascii_case("initial") => None,
+            Some(_) => continue,
         };
-        let advance = offset + tag.len();
-        remainder = &remainder[advance..];
+        if local.is_some() {
+            // The detached path no longer has its source parent. Remove explicit
+            // CSS-wide keywords so the resolved presentation attribute takes effect.
+            if crate::path::inline_style_value(meta.style.as_deref(), key).is_some() {
+                resolved_keywords.push(key);
+            }
+            meta.attrs.retain(|attr| attr.name != key);
+        }
+        if let Some(value) = value {
+            meta.set_attr(key, value);
+        }
     }
-    Ok(())
+    if !resolved_keywords.is_empty()
+        && let Some(style) = &meta.style
+    {
+        use std::fmt::Write;
+        let mut retained = String::new();
+        for decl in simplecss::DeclarationTokenizer::from(style.as_str()) {
+            if !resolved_keywords
+                .iter()
+                .any(|key| decl.name.eq_ignore_ascii_case(key))
+            {
+                let important = if decl.important { " !important" } else { "" };
+                let _ = write!(retained, "{}:{}{important};", decl.name, decl.value);
+            }
+        }
+        meta.style = (!retained.is_empty()).then_some(retained);
+    }
 }
 
-fn parse_line_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-    let x1 = parse_coord_attr_with_default(tag, "x1", 0.0)?;
-    let y1 = parse_coord_attr_with_default(tag, "y1", 0.0)?;
-    let x2 = parse_coord_attr_with_default(tag, "x2", 0.0)?;
-    let y2 = parse_coord_attr_with_default(tag, "y2", 0.0)?;
+fn collect_paths(
+    root: roxmltree::Node<'_, '_>,
+    viewport: Option<SvgSize>,
+    cfg: SvgParseCfg,
+) -> Result<Vec<SvgPathArtifact>, SvgError> {
+    let mut paths = Vec::new();
+    let allow_unqualified = root.tag_name().namespace().is_none();
+    let mut pending = vec![(root, None, viewport, Paint::default())];
+    while let Some((node, parent_transform, viewport, parent_paint)) = pending.pop() {
+        if !is_svg_element(node, allow_unqualified) {
+            continue;
+        }
+        let tag = Element { node, viewport };
+        let name = node.tag_name().name();
+        if matches!(name, "svg" | "g" | "a" | "switch") {
+            let local = node
+                .attribute("transform")
+                .map(parse_transform_list)
+                .transpose()?
+                .map(|t| t.to_affine());
+            let mut transform = combined(parent_transform, local);
+            let mut child_viewport = viewport;
+            if name == "svg" && node != root {
+                let (nested, coordinates) = nested_viewport(tag)?;
+                transform = combined(transform, Some(nested));
+                child_viewport = coordinates;
+            }
+            let paint = container_paint(parent_paint, node);
+            pending.extend(
+                node.children()
+                    .rev()
+                    .filter(roxmltree::Node::is_element)
+                    .map(|n| (n, transform, child_viewport, Rc::clone(&paint))),
+            );
+            continue;
+        }
+        let mut path = match name {
+            "path" => parse_path_tag(tag, cfg)?,
+            _ if !cfg.include_basic_shapes => continue,
+            "line" => parse_line_tag(tag)?,
+            "polyline" | "polygon" => parse_points_tag(tag, name == "polygon", name)?,
+            "rect" => parse_rect_tag(tag)?,
+            "circle" => parse_circle_tag(tag)?,
+            "ellipse" => parse_ellipse_tag(tag)?,
+            _ => continue,
+        };
+        apply_inherited_paint(&mut path.meta, &parent_paint);
+        paths.push(apply_transform(path, parent_transform, cfg)?);
+    }
+    Ok(paths)
+}
+
+fn parse_path_tag(tag: Element<'_, '_>, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
+    let d = tag
+        .node
+        .attribute("d")
+        .ok_or(SvgError::EmptyPathData)
+        .and_then(SvgPathData::new)?;
+    if cfg.validate_path_data {
+        parse_path_commands(&d)?;
+    }
+    let closed = d.as_str().trim_end().ends_with(['z', 'Z']);
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let meta = parse_meta(tag, "path", &["id", "d", "class", "style", "transform"]);
+    Ok(SvgPathArtifact::new(id, d, closed).with_meta(meta))
+}
+
+fn parse_line_tag(tag: Element<'_, '_>) -> Result<SvgPathArtifact, SvgError> {
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let x1 = tag.coord("x1")?;
+    let y1 = tag.coord("y1")?;
+    let x2 = tag.coord("x2")?;
+    let y2 = tag.coord("y2")?;
     let data = emit_polyline_path_data(&[SvgPoint::new(x1, y1), SvgPoint::new(x2, y2)], false)?;
     let meta = parse_meta(
         tag,
         "line",
         &["id", "x1", "y1", "x2", "y2", "class", "style", "transform"],
-    )?;
-    maybe_flatten_path(SvgPathArtifact::new(id, data, false).with_meta(meta), cfg)
-}
-
-fn parse_polyline_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    parse_points_tag(tag, false, "polyline", cfg)
-}
-
-fn parse_polygon_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    parse_points_tag(tag, true, "polygon", cfg)
+    );
+    Ok(SvgPathArtifact::new(id, data, false).with_meta(meta))
 }
 
 fn parse_points_tag(
-    tag: &str,
+    tag: Element<'_, '_>,
     closed: bool,
     name: &str,
-    cfg: SvgParseCfg,
 ) -> Result<SvgPathArtifact, SvgError> {
-    let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-    let raw = attribute_value(tag, "points").ok_or(SvgError::InvalidAttribute("points"))?;
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let raw = tag
+        .node
+        .attribute("points")
+        .ok_or(SvgError::InvalidAttribute("points"))?;
     let points = parse_points_attr(raw)?;
     let data = emit_polyline_path_data(&points, closed)?;
-    let meta = parse_meta(tag, name, &["id", "points", "class", "style", "transform"])?;
-    maybe_flatten_path(SvgPathArtifact::new(id, data, closed).with_meta(meta), cfg)
+    let meta = parse_meta(tag, name, &["id", "points", "class", "style", "transform"]);
+    Ok(SvgPathArtifact::new(id, data, closed).with_meta(meta))
 }
 
-fn parse_rect_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-    let x = parse_coord_attr_with_default(tag, "x", 0.0)?;
-    let y = parse_coord_attr_with_default(tag, "y", 0.0)?;
-    let width = parse_coord_attr(tag, "width")?.ok_or(SvgError::InvalidAttribute("width"))?;
-    let height = parse_coord_attr(tag, "height")?.ok_or(SvgError::InvalidAttribute("height"))?;
+fn parse_rect_tag(tag: Element<'_, '_>) -> Result<SvgPathArtifact, SvgError> {
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let x = tag.coord("x")?;
+    let y = tag.coord("y")?;
+    let width = tag
+        .length("width")?
+        .ok_or(SvgError::InvalidAttribute("width"))?;
+    let height = tag
+        .length("height")?
+        .ok_or(SvgError::InvalidAttribute("height"))?;
     if !(width.is_finite() && height.is_finite() && width > 0.0 && height > 0.0) {
         return Err(SvgError::InvalidAttribute("rect"));
     }
 
-    let mut rx = parse_coord_attr_with_default(tag, "rx", 0.0)?;
-    let mut ry = parse_coord_attr_with_default(tag, "ry", 0.0)?;
+    let mut rx = tag.coord("rx")?;
+    let mut ry = tag.coord("ry")?;
     if rx > 0.0 && ry == 0.0 {
         ry = rx;
     } else if ry > 0.0 && rx == 0.0 {
@@ -251,15 +383,15 @@ fn parse_rect_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgErr
             "style",
             "transform",
         ],
-    )?;
-    maybe_flatten_path(SvgPathArtifact::new(id, data, true).with_meta(meta), cfg)
+    );
+    Ok(SvgPathArtifact::new(id, data, true).with_meta(meta))
 }
 
-fn parse_circle_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-    let cx = parse_coord_attr_with_default(tag, "cx", 0.0)?;
-    let cy = parse_coord_attr_with_default(tag, "cy", 0.0)?;
-    let r = parse_coord_attr(tag, "r")?.ok_or(SvgError::InvalidAttribute("r"))?;
+fn parse_circle_tag(tag: Element<'_, '_>) -> Result<SvgPathArtifact, SvgError> {
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let cx = tag.coord("cx")?;
+    let cy = tag.coord("cy")?;
+    let r = tag.length("r")?.ok_or(SvgError::InvalidAttribute("r"))?;
     if !(r.is_finite() && r > 0.0) {
         return Err(SvgError::InvalidAttribute("circle"));
     }
@@ -268,16 +400,16 @@ fn parse_circle_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgE
         tag,
         "circle",
         &["id", "cx", "cy", "r", "class", "style", "transform"],
-    )?;
-    maybe_flatten_path(SvgPathArtifact::new(id, data, true).with_meta(meta), cfg)
+    );
+    Ok(SvgPathArtifact::new(id, data, true).with_meta(meta))
 }
 
-fn parse_ellipse_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, SvgError> {
-    let id = attribute_value(tag, "id").map(SvgPathId::new).transpose()?;
-    let cx = parse_coord_attr_with_default(tag, "cx", 0.0)?;
-    let cy = parse_coord_attr_with_default(tag, "cy", 0.0)?;
-    let rx = parse_coord_attr(tag, "rx")?.ok_or(SvgError::InvalidAttribute("rx"))?;
-    let ry = parse_coord_attr(tag, "ry")?.ok_or(SvgError::InvalidAttribute("ry"))?;
+fn parse_ellipse_tag(tag: Element<'_, '_>) -> Result<SvgPathArtifact, SvgError> {
+    let id = tag.node.attribute("id").map(SvgPathId::new).transpose()?;
+    let cx = tag.coord("cx")?;
+    let cy = tag.coord("cy")?;
+    let rx = tag.length("rx")?.ok_or(SvgError::InvalidAttribute("rx"))?;
+    let ry = tag.length("ry")?.ok_or(SvgError::InvalidAttribute("ry"))?;
     if !(rx.is_finite() && ry.is_finite() && rx > 0.0 && ry > 0.0) {
         return Err(SvgError::InvalidAttribute("ellipse"));
     }
@@ -286,206 +418,162 @@ fn parse_ellipse_tag(tag: &str, cfg: SvgParseCfg) -> Result<SvgPathArtifact, Svg
         tag,
         "ellipse",
         &["id", "cx", "cy", "rx", "ry", "class", "style", "transform"],
-    )?;
-    maybe_flatten_path(SvgPathArtifact::new(id, data, true).with_meta(meta), cfg)
+    );
+    Ok(SvgPathArtifact::new(id, data, true).with_meta(meta))
 }
 
-fn maybe_flatten_path(
+fn apply_transform(
     mut path: SvgPathArtifact,
+    parent: Option<SvgAffine>,
     cfg: SvgParseCfg,
 ) -> Result<SvgPathArtifact, SvgError> {
-    if !cfg.flatten_transforms {
-        return Ok(path);
+    let own = path
+        .meta
+        .transform
+        .as_deref()
+        .map(parse_transform_list)
+        .transpose()?
+        .map(|t| t.to_affine());
+    if let Some(m) = combined(parent, own) {
+        if cfg.flatten_transforms {
+            path.data = transform_path_data(&path.data, m, cfg.path_write)?;
+            path.meta.transform = None;
+        } else if parent.is_some() {
+            path.meta.transform = Some(format!(
+                "matrix({} {} {} {} {} {})",
+                m.a, m.b, m.c, m.d, m.e, m.f
+            ));
+        }
     }
-    let Some(transform) = path.meta.transform.as_deref() else {
-        return Ok(path);
-    };
-    let affine = parse_transform_list(transform)?.to_affine();
-    path.data = transform_path_data(&path.data, affine, cfg.path_write)?;
-    path.meta.transform = None;
     Ok(path)
 }
 
-fn parse_meta(tag: &str, source_tag: &str, reserved: &[&str]) -> Result<SvgNodeMeta, SvgError> {
-    let class_attr = attribute_value(tag, "class").map_or_default(str::trim);
-    let classes = if class_attr.is_empty() {
-        Vec::new()
-    } else {
-        class_attr
+fn parse_meta(tag: Element<'_, '_>, name: &str, reserved: &[&str]) -> SvgNodeMeta {
+    let node = tag.node;
+    let mut attrs = Vec::new();
+    for attr in node.attributes() {
+        if attr.namespace().is_none() && reserved.contains(&attr.name()) {
+            continue;
+        }
+        let qname = &node.document().input_text()[attr.range_qname()];
+        if let Some((prefix, _)) = qname.split_once(':')
+            && prefix != "xml"
+            && let Some(uri) = attr.namespace()
+        {
+            let declaration = format!("xmlns:{prefix}");
+            if !attrs.iter().any(|a: &SvgAttr| a.name == declaration) {
+                attrs.push(SvgAttr::new(declaration, uri));
+            }
+        }
+        attrs.push(SvgAttr::new(qname, attr.value()));
+    }
+    SvgNodeMeta {
+        source_tag: Some(name.to_owned()),
+        classes: node
+            .attribute("class")
+            .unwrap_or_default()
             .split_ascii_whitespace()
-            .map(str::to_string)
-            .collect()
-    };
-    let style = attribute_value(tag, "style").map(str::to_string);
-    let transform = attribute_value(tag, "transform").map(str::to_string);
-    if let Some(transform) = transform.as_deref() {
-        parse_transform_list(transform)?;
-    }
-
-    let attrs = collect_attributes(tag)
-        .into_iter()
-        .filter(|(name, _)| !reserved.contains(&name.as_str()))
-        .map(|(name, value)| SvgAttr::new(name, value))
-        .collect();
-
-    Ok(SvgNodeMeta {
-        source_tag: Some(source_tag.to_string()),
-        classes,
-        style,
-        transform,
+            .map(str::to_owned)
+            .collect(),
+        style: node.attribute("style").map(str::to_owned),
+        transform: node.attribute("transform").map(str::to_owned),
         attrs,
-    })
+    }
 }
 
-fn collect_attributes(tag: &str) -> Vec<(String, String)> {
-    let bytes = tag.as_bytes();
-    let mut i = 0usize;
-    let mut out = Vec::new();
-
-    while i < bytes.len() && bytes[i] != b'<' {
-        i += 1;
-    }
-    if i < bytes.len() {
-        i += 1;
-    }
-    while i < bytes.len() && !(bytes[i] as char).is_ascii_whitespace() && bytes[i] != b'>' {
-        i += 1;
-    }
-
-    while i < bytes.len() {
-        while i < bytes.len() && ((bytes[i] as char).is_ascii_whitespace() || bytes[i] == b'/') {
-            i += 1;
-        }
-        if i >= bytes.len() || bytes[i] == b'>' {
-            break;
-        }
-
-        let name_start = i;
-        while i < bytes.len()
-            && !matches!(bytes[i], b'=' | b'>' | b'/' | b' ' | b'\n' | b'\r' | b'\t')
-        {
-            i += 1;
-        }
-        let Some(name) = tag.get(name_start..i) else {
-            break;
-        };
-        while i < bytes.len() && (bytes[i] as char).is_ascii_whitespace() {
-            i += 1;
-        }
-        if bytes.get(i) == Some(&b'=') {
-            i += 1;
-            while i < bytes.len() && (bytes[i] as char).is_ascii_whitespace() {
-                i += 1;
-            }
-            let quote = bytes.get(i).copied().unwrap_or(b' ');
-            if !matches!(quote, b'\'' | b'"') {
-                break;
-            }
-            i += 1;
-            let value_start = i;
-            while i < bytes.len() && bytes[i] != quote {
-                i += 1;
-            }
-            let value = tag.get(value_start..i).unwrap_or_default().to_string();
-            out.push((name.to_string(), value));
-        } else {
-            out.push((name.to_string(), String::new()));
-        }
-        if i < bytes.len() {
-            i += 1;
-        }
-    }
-
-    out
-}
-
-fn find_tag<'a>(markup: &'a str, name: &str) -> Option<&'a str> {
-    let bytes = markup.as_bytes();
-    let needle = name.as_bytes();
-    let mut i = 0usize;
-
-    while i + needle.len() + 1 < bytes.len() {
-        if bytes[i] == b'<'
-            && bytes.get(i + 1..i + 1 + needle.len()) == Some(needle)
-            && matches!(
-                bytes.get(i + 1 + needle.len()).copied(),
-                Some(b' ' | b'\n' | b'\r' | b'\t' | b'/' | b'>')
-            )
-        {
-            let after = &markup[i..];
-            let end = after.find('>')?;
-            return Some(&after[..=end]);
-        }
-        i += 1;
-    }
-
-    None
-}
-
-fn attribute_value<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let bytes = tag.as_bytes();
-    let needle = name.as_bytes();
-    let mut i = 0usize;
-
-    while i + needle.len() < bytes.len() {
-        if bytes.get(i..i + needle.len()) == Some(needle)
-            && is_attr_boundary(bytes.get(i.wrapping_sub(1)).copied())
-        {
-            let mut cursor = i + needle.len();
-            while matches!(bytes.get(cursor), Some(b' ' | b'\n' | b'\r' | b'\t')) {
-                cursor += 1;
-            }
-            if bytes.get(cursor) != Some(&b'=') {
-                i += needle.len();
-                continue;
-            }
-            cursor += 1;
-            while matches!(bytes.get(cursor), Some(b' ' | b'\n' | b'\r' | b'\t')) {
-                cursor += 1;
-            }
-
-            let quote = match bytes.get(cursor).copied() {
-                Some(b'"' | b'\'') => bytes[cursor],
-                _ => {
-                    i += needle.len();
-                    continue;
+pub(crate) fn resolve_length(
+    raw: &str,
+    name: &'static str,
+    viewport: Option<SvgSize>,
+) -> Result<f32, SvgError> {
+    use svgtypes::LengthUnit::{Cm, Em, Ex, In, Mm, None, Pc, Percent, Pt, Px};
+    let error = || SvgError::InvalidAttribute(name);
+    let raw = raw.trim();
+    // Q is a quarter of a millimetre, introduced after the SVG 1.1 units.
+    let value = if let Some(n) = raw.strip_suffix(['Q', 'q']) {
+        n.parse::<f64>().map_err(|_| error())? * (96.0 / 101.6)
+    } else {
+        let length = raw.parse::<svgtypes::Length>().map_err(|_| error())?;
+        let scale = match length.unit {
+            None | Px => 1.0,
+            In => 96.0,
+            Cm => 96.0 / 2.54,
+            Mm => 96.0 / 25.4,
+            Pt => 96.0 / 72.0,
+            Pc => 16.0,
+            Percent => {
+                let v = viewport.ok_or_else(error)?;
+                let w = f64::from(v.width);
+                let h = f64::from(v.height);
+                match name {
+                    "y" | "y1" | "y2" | "cy" | "ry" | "height" => h / 100.0,
+                    "r" => w.hypot(h) / (std::f64::consts::SQRT_2 * 100.0),
+                    _ => w / 100.0,
                 }
-            };
-            let start = cursor + 1;
-            let end = bytes[start..]
-                .iter()
-                .position(|byte| *byte == quote)
-                .map(|offset| start + offset)?;
-            return tag.get(start..end);
-        }
-
-        i += 1;
-    }
-
-    None
+            }
+            Em | Ex => return Err(error()),
+        };
+        length.number * scale
+    };
+    let value = value as f32;
+    value.is_finite().then_some(value).ok_or_else(error)
 }
 
-fn is_attr_boundary(prev: Option<u8>) -> bool {
-    matches!(
-        prev,
-        None | Some(b'<' | b' ' | b'\n' | b'\r' | b'\t' | b'/')
-    )
-}
-
-fn parse_size_from_tag(tag: &str) -> Result<Option<SvgSize>, SvgError> {
-    let width = attribute_value(tag, "width")
-        .map(parse_numeric_attr)
+fn nested_viewport(tag: Element<'_, '_>) -> Result<(SvgAffine, Option<SvgSize>), SvgError> {
+    use svgtypes::Align;
+    let x = tag.coord("x")?;
+    let y = tag.coord("y")?;
+    let width = tag.length("width")?.or(tag.viewport.map(|v| v.width));
+    let height = tag.length("height")?.or(tag.viewport.map(|v| v.height));
+    let size = width
+        .zip(height)
+        .map(|(w, h)| SvgSize::new(w, h))
+        .transpose()?;
+    let Some(v) = tag
+        .node
+        .attribute("viewBox")
+        .map(parse_view_box)
         .transpose()?
-        .flatten();
-    let height = attribute_value(tag, "height")
-        .map(parse_numeric_attr)
-        .transpose()?
-        .flatten();
-
-    match (width, height) {
-        (Some(width), Some(height)) => Ok(Some(SvgSize::new(width, height)?)),
-        _ => Ok(None),
+        .flatten()
+    else {
+        return Ok((SvgAffine::translate(x, y), size));
+    };
+    let size = size.ok_or(SvgError::InvalidAttribute("nested svg viewport"))?;
+    let ratio = tag
+        .node
+        .attribute("preserveAspectRatio")
+        .map(str::parse::<svgtypes::AspectRatio>)
+        .transpose()
+        .map_err(|_| SvgError::InvalidAttribute("preserveAspectRatio"))?
+        .unwrap_or_default();
+    let (mut sx, mut sy) = (size.width / v.width, size.height / v.height);
+    if ratio.align != Align::None {
+        sx = if ratio.slice { sx.max(sy) } else { sx.min(sy) };
+        sy = sx;
     }
+    let dx = match ratio.align {
+        Align::XMidYMin | Align::XMidYMid | Align::XMidYMax => 0.5,
+        Align::XMaxYMin | Align::XMaxYMid | Align::XMaxYMax => 1.0,
+        _ => 0.0,
+    };
+    let dy = match ratio.align {
+        Align::XMinYMid | Align::XMidYMid | Align::XMaxYMid => 0.5,
+        Align::XMinYMax | Align::XMidYMax | Align::XMaxYMax => 1.0,
+        _ => 0.0,
+    };
+    let matrix = SvgAffine::translate(-v.x, -v.y)
+        .then(SvgAffine::scale(sx, sy))
+        .then(SvgAffine::translate(
+            x + dx * (size.width - v.width * sx),
+            y + dy * (size.height - v.height * sy),
+        ));
+    Ok((
+        matrix,
+        Some(SvgSize {
+            width: v.width,
+            height: v.height,
+        }),
+    ))
 }
 
 fn parse_view_box(raw: &str) -> Result<Option<SvgViewBox>, SvgError> {
@@ -509,34 +597,6 @@ fn parse_view_box(raw: &str) -> Result<Option<SvgViewBox>, SvgError> {
     SvgViewBox::new(numbers[0], numbers[1], numbers[2], numbers[3])
         .map(Some)
         .map_err(|_| SvgError::InvalidAttribute("viewBox"))
-}
-
-fn parse_coord_attr(tag: &str, name: &'static str) -> Result<Option<f32>, SvgError> {
-    attribute_value(tag, name)
-        .map(parse_numeric_attr)
-        .transpose()
-        .map(Option::flatten)
-}
-
-fn parse_coord_attr_with_default(
-    tag: &str,
-    name: &'static str,
-    default: f32,
-) -> Result<f32, SvgError> {
-    Ok(parse_coord_attr(tag, name)?.unwrap_or(default))
-}
-
-fn parse_numeric_attr(raw: &str) -> Result<Option<f32>, SvgError> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-
-    let numeric = trimmed.trim_end_matches(|ch: char| ch.is_ascii_alphabetic() || ch == '%');
-    numeric
-        .parse::<f32>()
-        .map(Some)
-        .map_err(|_| SvgError::InvalidAttribute("size"))
 }
 
 fn parse_points_attr(raw: &str) -> Result<Vec<SvgPoint>, SvgError> {

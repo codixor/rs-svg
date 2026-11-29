@@ -1,5 +1,9 @@
 use std::{env, fs, path::PathBuf};
 
+#[path = "../src/pack_format.rs"]
+mod pack_format;
+use pack_format::{check_icon_node_depth, next_block_offset};
+
 use lz4_flex::block::compress;
 use rapidhash::v3::{DEFAULT_RAPID_SECRETS, RapidSecrets, rapidhash_v3_seeded};
 use serde::Deserialize;
@@ -263,15 +267,15 @@ fn build_icon_pack_from_manifest_bytes(manifest_bytes: &[u8]) -> Result<Vec<u8>,
     let block_index_offset = lookup_offset + lookup_bytes_len as u64;
     let payload_offset = block_index_offset + block_bytes_len as u64;
 
-    let mut running_payload_offset = 0u32;
+    let mut running_payload_offset = 0u64;
     for block in &mut blocks {
-        block.compressed_offset = running_payload_offset;
-        running_payload_offset = running_payload_offset.saturating_add(block.compressed_len);
+        block.compressed_offset =
+            next_block_offset(&mut running_payload_offset, block.compressed_len)?;
     }
 
-    let mut bytes = Vec::with_capacity(
-        header_len + lookup_bytes_len + block_bytes_len + running_payload_offset as usize,
-    );
+    let capacity = usize::try_from(payload_offset + running_payload_offset)
+        .map_err(|_| "icon pack size exceeds usize")?;
+    let mut bytes = Vec::with_capacity(capacity);
     encode_header(
         next_icon_id,
         checked_u32(blocks.len(), "icon block count")?,
@@ -304,7 +308,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
             let data = if layer.paths.is_empty() {
                 let mut nodes = Vec::with_capacity(layer.nodes.len());
                 for node in &layer.nodes {
-                    nodes.push(convert_node(node));
+                    nodes.push(convert_node(node, 0)?);
                 }
                 IconLayerData::Nodes(nodes)
             } else {
@@ -335,17 +339,18 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
     }
 }
 
-fn convert_node(node: &IconManifestNode) -> IconNodeArtifact {
+fn convert_node(node: &IconManifestNode, depth: usize) -> Result<IconNodeArtifact, String> {
+    check_icon_node_depth(depth)?;
     let mut children = Vec::with_capacity(node.children.len());
     for child in &node.children {
-        children.push(convert_node(child));
+        children.push(convert_node(child, depth + 1)?);
     }
-    IconNodeArtifact {
+    Ok(IconNodeArtifact {
         tag: node.tag.clone(),
         attrs: map_to_attr_pairs(&node.attrs),
         children,
         text: node.text.clone(),
-    }
+    })
 }
 
 fn map_to_attr_pairs(map: &serde_json::Map<String, serde_json::Value>) -> Vec<IconAttrPair> {
@@ -459,7 +464,7 @@ fn encode_packed_icon(icon: &PackedIconGlyph) -> Result<Vec<u8>, String> {
                 out.push(1);
                 encode_u16(checked_u16(nodes.len(), "icon node count")?, &mut out);
                 for node in nodes {
-                    encode_node(node, &mut out)?;
+                    encode_node(node, &mut out, 0)?;
                 }
             }
         }
@@ -467,7 +472,8 @@ fn encode_packed_icon(icon: &PackedIconGlyph) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
-fn encode_node(node: &IconNodeArtifact, out: &mut Vec<u8>) -> Result<(), String> {
+fn encode_node(node: &IconNodeArtifact, out: &mut Vec<u8>, depth: usize) -> Result<(), String> {
+    check_icon_node_depth(depth)?;
     encode_string(&node.tag, out)?;
     let mut flags = 0u8;
     if node.text.is_some() {
@@ -480,7 +486,7 @@ fn encode_node(node: &IconNodeArtifact, out: &mut Vec<u8>) -> Result<(), String>
     }
     encode_u16(checked_u16(node.children.len(), "child node count")?, out);
     for child in &node.children {
-        encode_node(child, out)?;
+        encode_node(child, out, depth + 1)?;
     }
     Ok(())
 }

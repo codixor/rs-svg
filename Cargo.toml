@@ -4,11 +4,11 @@ description = "Powerful pure-Rust SVG toolkit with a safe, typed document system
 readme = "README.md"
 repository = "https://github.com/codixor/rs-svg"
 publish = ["crates-io"]
-include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/icon_manifest.json", "/build.rs", "/build/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
+include = ["/src/**", "/benches/**", "/examples/**", "/tests/**", "/assets/icon_manifest.json", "/assets/source-icons/loader/progress-neo.svg", "/assets/source-icons/loader/liquid-blob.svg", "/build.rs", "/build/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/THIRD-PARTY-NOTICES.md"]
 edition = "2024"
 rust-version = "1.100"
 license = "MIT AND (MIT OR Apache-2.0)"
-version = "0.2.0"
+version = "0.2.1"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -24,6 +24,10 @@ serde = { version = "1.0.229", default-features = false, features = ["derive", "
 serde_json = { version = "1.0.154", default-features = false, features = ["std"], optional = true }
 
 [dependencies]
+roxmltree = "0.21.2"
+simplecss = "0.2.2"
+svgtypes = "0.16.2"
+kurbo = "0.13.1"
 thiserror = "2.0.21"
 base64 = "0.23.1"
 flate2 = "1.1.11"
@@ -39,7 +43,7 @@ zerocopy = { version = "0.8.66", default-features = false, features = ["derive"]
 bytemuck = { version = "1.25.2", default-features = false, features = ["derive"] }
 geo = { version = "0.33.1", default-features = false, optional = true }
 resvg = { version = "0.50.0", optional = true }
-usvg = { version = "0.50.0", default-features = false, optional = true }
+usvg = { version = "0.50.0", default-features = false, features = ["writer"], optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "html_reports", "plotters"] }

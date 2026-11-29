@@ -42,16 +42,6 @@ def local_name(tag: str) -> str:
     return tag
 
 
-def to_camel_case(name: str) -> str:
-    name = name.split(":", 1)[-1]
-    if name == "class":
-        return "className"
-    if "-" not in name:
-        return name
-    head, *tail = name.split("-")
-    return head + "".join(piece[:1].upper() + piece[1:] for piece in tail if piece)
-
-
 def coerce_scalar(value: str) -> Any:
     value = value.strip()
     if NUMBER_RE.match(value):
@@ -72,7 +62,9 @@ def normalize_attrs(element: ET.Element, *, skip: set[str] | None = None) -> dic
         name = local_name(raw_name)
         if name in skip:
             continue
-        attrs[to_camel_case(name)] = coerce_scalar(raw_value)
+        # Retain numeric manifest values when their SVG spelling round-trips.
+        value = coerce_scalar(raw_value)
+        attrs[name] = value if str(value) == raw_value else raw_value
     return attrs
 
 
@@ -92,27 +84,15 @@ def encode_node(element: ET.Element) -> dict[str, Any]:
     return node
 
 
-def layer_name(element: ET.Element, fallback: str) -> str:
-    class_name = element.attrib.get("class")
-    if class_name:
-        return class_name.strip()
-    element_id = element.attrib.get("id")
-    if element_id:
-        return element_id.strip()
-    return fallback
-
-
 def is_flat_path_layer(nodes: list[ET.Element]) -> bool:
     return all(local_name(node.tag) == "path" and not list(node) for node in nodes)
 
 
-def encode_layer(name: str, nodes: list[ET.Element]) -> dict[str, Any]:
-    layer: dict[str, Any] = {"name": name}
+def encode_layer(nodes: list[ET.Element]) -> dict[str, Any]:
     if is_flat_path_layer(nodes):
-        layer["paths"] = [normalize_attrs(node) for node in nodes]
-    else:
-        layer["nodes"] = [encode_node(node) for node in nodes]
-    return layer
+        return {"name": "main", "paths": [normalize_attrs(node) for node in nodes]}
+    # An unnamed layer renders the original siblings directly under the SVG root.
+    return {"name": "", "nodes": [encode_node(node) for node in nodes]}
 
 
 @dataclass(frozen=True)
@@ -131,25 +111,13 @@ def parse_icon(svg_path: Path, variant: str) -> IconEntry:
     view_box = parse_view_box(root.attrib.get("viewBox", "0 0 0 0"))
     svg_attrs = normalize_attrs(root, skip={"xmlns", "viewBox", "width", "height"})
 
-    layers: list[dict[str, Any]] = []
-    direct_main_nodes: list[ET.Element] = []
-
-    for child in list(root):
-        if not isinstance(child.tag, str):
-            continue
-        if local_name(child.tag) == "g":
-            layers.append(encode_layer(layer_name(child, f"layer-{len(layers)}"), list(child)))
-        else:
-            direct_main_nodes.append(child)
-
-    if direct_main_nodes:
-        layers.insert(0, encode_layer("main", direct_main_nodes))
+    children = [child for child in root if isinstance(child.tag, str)]
 
     payload: dict[str, Any] = {
         "name": svg_path.stem,
         "variant": variant,
         "viewBox": view_box,
-        "layers": layers,
+        "layers": [encode_layer(children)] if children else [],
     }
 
     width = root.attrib.get("width")
