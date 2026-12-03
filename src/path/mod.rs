@@ -64,6 +64,13 @@ pub struct SvgNodeMeta {
 }
 
 impl SvgNodeMeta {
+    // Baking coordinates alone loses stroke width, dashes and vector effects.
+    // Keep the matrix so the renderer applies the full paint transform.
+    pub(crate) fn can_flatten_transform(&self) -> bool {
+        self.presentation_value("stroke")
+            .is_none_or(|paint| paint.eq_ignore_ascii_case("none"))
+    }
+
     #[must_use]
     pub fn class_attr(&self) -> Option<String> {
         if self.classes.is_empty() {

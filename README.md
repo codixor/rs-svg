@@ -56,3 +56,7 @@ bash scripts/bench.sh
 ```
 
 Criterion writes reports under `target/criterion/` by default.
+
+### Flattening painted paths
+
+When a path has a stroke, parsing, lowering and document output retain its transform even if flattening is enabled. The renderer can then apply scaling, dashes and non-scaling strokes correctly. This decision uses the extracted presentation attributes and inline style. External stylesheets are not resolved.

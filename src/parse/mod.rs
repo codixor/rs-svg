@@ -345,15 +345,19 @@ fn parse_rect_tag(tag: Element<'_, '_>) -> Result<SvgPathArtifact, SvgError> {
         return Err(SvgError::InvalidAttribute("rect"));
     }
 
-    let mut rx = tag.coord("rx")?;
-    let mut ry = tag.coord("ry")?;
-    if rx > 0.0 && ry == 0.0 {
-        ry = rx;
-    } else if ry > 0.0 && rx == 0.0 {
-        rx = ry;
-    }
-    rx = rx.clamp(0.0, width * 0.5);
-    ry = ry.clamp(0.0, height * 0.5);
+    let radius = |name| {
+        if tag.node.attribute(name) == Some("auto") {
+            Ok(None)
+        } else {
+            tag.length(name)
+        }
+    };
+    let rx = radius("rx")?;
+    let ry = radius("ry")?;
+    let (rx, ry) = (
+        rx.or(ry).unwrap_or_default().clamp(0.0, width * 0.5),
+        ry.or(rx).unwrap_or_default().clamp(0.0, height * 0.5),
+    );
 
     let data = if rx == 0.0 || ry == 0.0 {
         emit_polyline_path_data(
@@ -435,7 +439,7 @@ fn apply_transform(
         .transpose()?
         .map(|t| t.to_affine());
     if let Some(m) = combined(parent, own) {
-        if cfg.flatten_transforms {
+        if cfg.flatten_transforms && path.meta.can_flatten_transform() {
             path.data = transform_path_data(&path.data, m, cfg.path_write)?;
             path.meta.transform = None;
         } else if parent.is_some() {
