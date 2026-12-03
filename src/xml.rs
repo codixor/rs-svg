@@ -1,4 +1,4 @@
-use html_escape::encode_double_quoted_attribute_to_string;
+use rs_html::encode_double_quoted_attribute_to_string;
 
 // Namespaces in XML 1.0 §4: QName is either NCName or NCName ':' NCName.
 pub(crate) fn is_qname(name: &str) -> bool {

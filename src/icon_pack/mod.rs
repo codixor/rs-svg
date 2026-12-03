@@ -19,10 +19,10 @@ pub use builtin::resolve_builtin_icon_glyph;
 
 use crate::pack_format::{check_icon_node_depth, next_block_offset};
 use crate::xml::{is_qname, push_attribute};
-use html_escape::encode_text_to_string;
 use lru::LruCache;
 use lz4_flex::block::{compress, decompress_into};
 use rapidhash::v3::{DEFAULT_RAPID_SECRETS, RapidSecrets, rapidhash_v3_seeded};
+use rs_html::encode_text_to_string;
 use serde::Deserialize;
 use smallvec::SmallVec;
 use thiserror::Error;

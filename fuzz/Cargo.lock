@@ -16,9 +16,9 @@ checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "autocfg"
@@ -361,9 +361,9 @@ dependencies = [
 
 [[package]]
 name = "rs-html"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec799cc5323dc812bb5455ebb12ce8d6e7daa54344f8de3eeac89b6e1542b2e4"
+checksum = "f75862426ec759445f456d3d867e60ef0d19b8e9137bc48d30947dbb647b416e"
 dependencies = [
  "compact_str",
  "itoa",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "rs-svg"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "base64",
  "bytemuck",
@@ -469,9 +469,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures",

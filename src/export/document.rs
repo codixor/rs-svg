@@ -5,7 +5,7 @@ use crate::{
     format_num, minify_svg, parse_transform_list, rewrite_path_data, svg_base64,
     svg_data_uri_base64, svgz_base64, transform_path_data,
 };
-use html_escape::encode_text_to_string;
+use rs_html::encode_text_to_string;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SvgDocumentWriteCfg {
