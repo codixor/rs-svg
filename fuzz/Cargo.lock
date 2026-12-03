@@ -361,9 +361,9 @@ dependencies = [
 
 [[package]]
 name = "rs-html"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f0ae9b238ab7fca9fdc831e2501c0af8e5642602996416bb26a6c862b1b6de6"
+checksum = "71562f786180cd1950143d75e1dbcc1e4f5b5a343931baa498abd8beb035df11"
 dependencies = [
  "compact_str",
  "itoa",
@@ -375,11 +375,12 @@ dependencies = [
 
 [[package]]
 name = "rs-mmap"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "330bdbfd01c22aecc5cdd5950e025d5e0eb69491350b1fdcbfbd06dcf9035565"
+checksum = "c2133540ef9e81962c62055eeb729b98972c59cf30200b4d0eef9ff661a52ff3"
 dependencies = [
  "bytemuck",
+ "libc",
  "memmap2",
  "thiserror",
  "windows-sys",
@@ -388,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "rs-svg"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "base64",
  "bytemuck",
