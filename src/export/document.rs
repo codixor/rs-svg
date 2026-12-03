@@ -392,6 +392,7 @@ fn emit_path(
     let mut data = path.data.clone();
     let mut transform = path.meta.transform.clone();
     if cfg.flatten_transforms
+        && path.meta.can_flatten_transform()
         && let Some(raw) = transform.as_deref()
     {
         let affine = parse_transform_list(raw)?.to_affine();

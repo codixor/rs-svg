@@ -234,3 +234,53 @@ fn authored_arc_and_shorthand_paths_can_be_exported_and_transformed() {
         matches!(commands.last(),Some(SvgPathCommand::CubicTo { point,.. }) if *point==SvgPoint::new(14.0,0.0))
     );
 }
+
+#[test]
+fn explicit_zero_radius_keeps_square_corners() {
+    let data = |attrs: &str| {
+        let svg = format!(r#"<svg><rect width="40" height="20" {attrs}/></svg>"#);
+        parse(&svg, SvgParseCfg::default())
+            .unwrap()
+            .paths
+            .as_slice()[0]
+            .data
+            .clone()
+    };
+    for (a, b) in [("rx", "ry"), ("ry", "rx")] {
+        let one = format!("{a}='6'");
+        assert_ne!(data(&one), data(""));
+        assert_eq!(data(&format!("{one} {b}='0'")), data(""));
+        assert_eq!(data(&format!("{one} {b}='auto'")), data(&one));
+    }
+}
+
+#[test]
+fn flattening_preserves_scaled_strokes_dashes_and_viewport() {
+    for (scale, effect, expected) in [
+        ("3", "", "-3 -3 36 6"),
+        ("3 2", "", "-3 -2 36 4"),
+        ("3", "vector-effect='non-scaling-stroke'", "-1 -1 32 2"),
+    ] {
+        let svg = format!(
+            "<svg><g stroke='red' transform='scale({scale})'><path style='stroke-width:2' stroke-dasharray='4 2' {effect} d='M0 0 H10'/></g></svg>"
+        );
+        for flatten in [false, true] {
+            let doc = parse(
+                &svg,
+                SvgParseCfg::default().with_flattened_transforms(flatten),
+            )
+            .unwrap();
+            let lower = lower_path_set(
+                &doc.paths,
+                SvgLowerCfg::new().with_flattened_transforms(true),
+            )
+            .unwrap();
+            let xml = roxmltree::Document::parse(&lower.markup).unwrap();
+            let root = xml.root_element();
+            let path = root.first_element_child().unwrap();
+            assert!(path.attribute("transform").is_some());
+            assert_eq!(path.attribute("stroke-dasharray"), Some("4 2"));
+            assert_eq!(root.attribute("viewBox"), Some(expected));
+        }
+    }
+}

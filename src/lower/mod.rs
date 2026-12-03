@@ -136,7 +136,7 @@ pub fn lower_path_set_document(
     paths: &SvgPathSet,
     cfg: SvgLowerCfg,
 ) -> Result<SvgDocument, SvgError> {
-    let bounds = bounds_for_path_set(paths, cfg)?;
+    let bounds = bounds_for_path_set(paths)?;
     lower_path_set_document_inner(paths, bounds, cfg)
 }
 
@@ -152,7 +152,7 @@ pub fn lower_path_set(
     paths: &SvgPathSet,
     cfg: SvgLowerCfg,
 ) -> Result<LoweredSvgArtifact, SvgError> {
-    let bounds = bounds_for_path_set(paths, cfg)?;
+    let bounds = bounds_for_path_set(paths)?;
     lower_path_set_inner(paths, bounds, cfg)
 }
 
@@ -221,6 +221,7 @@ fn rewrite_paths_for_lowering(
         let mut next = path.clone();
         let mut data = next.data.clone();
         if cfg.flatten_transforms
+            && next.meta.can_flatten_transform()
             && let Some(raw) = next.meta.transform.as_deref()
         {
             let affine = parse_transform_list(raw)?.to_affine();
@@ -243,10 +244,7 @@ fn document_write_cfg(cfg: SvgLowerCfg) -> SvgDocumentWriteCfg {
         .with_minify(false)
 }
 
-fn bounds_for_path_set(
-    paths: &SvgPathSet,
-    cfg: SvgLowerCfg,
-) -> Result<Option<SvgBounds>, SvgError> {
+fn bounds_for_path_set(paths: &SvgPathSet) -> Result<Option<SvgBounds>, SvgError> {
     let mut all_points = Vec::new();
     for path in paths.as_slice() {
         let mut commands = parse_path_commands(&path.data)?;
@@ -268,13 +266,12 @@ fn bounds_for_path_set(
                 .and_then(|width| crate::parse::resolve_length(width, "stroke-width", None).ok())
                 .filter(|width| width.is_finite() && *width >= 0.0)
                 .unwrap_or(1.0);
-            let stroke_transform = if cfg.flatten_transforms
-                || path.meta.presentation_value("vector-effect") == Some("non-scaling-stroke")
-            {
-                SvgAffine::identity()
-            } else {
-                affine.unwrap_or_else(SvgAffine::identity)
-            };
+            let stroke_transform =
+                if path.meta.presentation_value("vector-effect") == Some("non-scaling-stroke") {
+                    SvgAffine::identity()
+                } else {
+                    affine.unwrap_or_else(SvgAffine::identity)
+                };
             let dx = 0.5 * width * stroke_transform.a.hypot(stroke_transform.c);
             let dy = 0.5 * width * stroke_transform.b.hypot(stroke_transform.d);
             bounds.min.x -= dx;
@@ -298,7 +295,7 @@ fn bounds_for_frame(
             path.meta.transform.is_some() || path.meta.presentation_value("stroke").is_some()
         })
     {
-        bounds_for_path_set(&frame.paths, cfg)
+        bounds_for_path_set(&frame.paths)
     } else {
         Ok(frame.bounds)
     }
