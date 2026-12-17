@@ -874,66 +874,74 @@ pub fn build_icon_pack_from_manifest(
     let mut lookup = Vec::with_capacity(glyphs.len());
     let mut blocks = Vec::new();
     let mut compressed_blocks = Vec::new();
-    let mut next_icon_id = 0u32;
+    crate::pack_format::for_each_block(
+        &glyphs,
+        cfg.block_size,
+        |block_id, chunk| {
+            let mut entries = Vec::with_capacity(chunk.len());
+            let mut raw = Vec::new();
+            encode_u16(checked_u16(chunk.len(), "icon block length")?, &mut raw);
+            encode_u16(0, &mut raw);
 
-    for (block_id, chunk) in glyphs.chunks(cfg.block_size).enumerate() {
-        let mut raw = Vec::new();
-        encode_u16(checked_u16(chunk.len(), "icon block length")?, &mut raw);
-        encode_u16(0, &mut raw);
+            let meta_start = raw.len();
+            raw.resize(
+                meta_start + chunk.len() * size_of::<RawDecodedIconMeta>(),
+                0,
+            );
 
-        let meta_start = raw.len();
-        raw.resize(
-            meta_start + chunk.len() * size_of::<RawDecodedIconMeta>(),
-            0,
-        );
+            let mut metas = Vec::with_capacity(chunk.len());
+            let payload_base = raw.len();
+            for (slot, glyph) in chunk.iter().enumerate() {
+                let icon_id = checked_u32(block_id * cfg.block_size + slot, "icon id")?;
+                let encoded = encode_packed_icon(glyph)?;
+                let payload_offset = checked_u32(raw.len() - payload_base, "icon payload offset")?;
+                let payload_len = checked_u32(encoded.len(), "icon payload length")?;
+                raw.extend_from_slice(&encoded);
+                metas.push((icon_id, payload_offset, payload_len));
+                entries.push(IconPackLookupEntry {
+                    name_hash: hash_icon_name(&glyph.name),
+                    name_guard: hash_icon_name_guard(&glyph.name),
+                    icon_id,
+                    block_id: checked_u32(block_id, "icon block id")?,
+                    slot_in_block: checked_u8(metas.len() - 1, "icon slot index")?,
+                    variant: glyph.variant.as_u8(),
+                    flags: 0,
+                });
+            }
 
-        let mut metas = Vec::with_capacity(chunk.len());
-        let payload_base = raw.len();
-        for glyph in chunk {
-            let encoded = encode_packed_icon(glyph)?;
-            let payload_offset = checked_u32(raw.len() - payload_base, "icon payload offset")?;
-            let payload_len = checked_u32(encoded.len(), "icon payload length")?;
-            raw.extend_from_slice(&encoded);
-            metas.push((next_icon_id, payload_offset, payload_len));
-            lookup.push(IconPackLookupEntry {
-                name_hash: hash_icon_name(&glyph.name),
-                name_guard: hash_icon_name_guard(&glyph.name),
-                icon_id: next_icon_id,
-                block_id: checked_u32(block_id, "icon block id")?,
-                slot_in_block: checked_u8(metas.len() - 1, "icon slot index")?,
-                variant: glyph.variant.as_u8(),
+            for (index, meta) in metas.iter().enumerate() {
+                let offset = meta_start + index * size_of::<RawDecodedIconMeta>();
+                let raw_meta = RawDecodedIconMeta {
+                    icon_id: U32::new(meta.0),
+                    payload_offset: U32::new(meta.1),
+                    payload_len: U32::new(meta.2),
+                };
+                raw[offset..offset + size_of::<RawDecodedIconMeta>()]
+                    .copy_from_slice(raw_meta.as_bytes());
+            }
+
+            if raw.len() > crate::MAX_PACK_BLOCK_BYTES {
+                return Err(IconPackError::BlockTooLarge);
+            }
+            let compressed = compress(&raw);
+            let first_icon_id = metas.first().map_or(0, |meta| meta.0);
+            let block = IconPackBlockEntry {
+                first_icon_id,
+                icon_count: checked_u8(chunk.len(), "icon count per block")?,
+                codec: ICON_PACK_CODEC_LZ4,
                 flags: 0,
-            });
-            next_icon_id += 1;
-        }
-
-        for (index, meta) in metas.iter().enumerate() {
-            let offset = meta_start + index * size_of::<RawDecodedIconMeta>();
-            let raw_meta = RawDecodedIconMeta {
-                icon_id: U32::new(meta.0),
-                payload_offset: U32::new(meta.1),
-                payload_len: U32::new(meta.2),
+                compressed_offset: 0,
+                compressed_len: checked_u32(compressed.len(), "compressed block length")?,
+                raw_len: checked_u32(raw.len(), "raw block length")?,
             };
-            raw[offset..offset + size_of::<RawDecodedIconMeta>()]
-                .copy_from_slice(raw_meta.as_bytes());
-        }
-
-        if raw.len() > crate::MAX_PACK_BLOCK_BYTES {
-            return Err(IconPackError::BlockTooLarge);
-        }
-        let compressed = compress(&raw);
-        let first_icon_id = metas.first().map_or(0, |meta| meta.0);
-        blocks.push(IconPackBlockEntry {
-            first_icon_id,
-            icon_count: checked_u8(chunk.len(), "icon count per block")?,
-            codec: ICON_PACK_CODEC_LZ4,
-            flags: 0,
-            compressed_offset: 0,
-            compressed_len: checked_u32(compressed.len(), "compressed block length")?,
-            raw_len: checked_u32(raw.len(), "raw block length")?,
-        });
-        compressed_blocks.push(compressed);
-    }
+            Ok::<_, IconPackError>((entries, block, compressed))
+        },
+        |(entries, block, compressed)| {
+            lookup.extend(entries);
+            blocks.push(block);
+            compressed_blocks.push(compressed);
+        },
+    )?;
 
     lookup.sort_by(|left, right| {
         left.name_hash

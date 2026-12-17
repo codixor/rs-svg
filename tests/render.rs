@@ -86,3 +86,25 @@ fn raster_budget_is_enforced_before_allocating_pixels() {
         rs_svg::SvgError::Render("raster exceeds 16 megapixels")
     ));
 }
+
+#[test]
+#[cfg(feature = "parallel")]
+fn batch_rasterization_keeps_pixels_and_parse_errors_in_place() {
+    use rs_svg::{
+        SvgArtifact, SvgMarkup, SvgSourceName, render_svg_artifact, render_svg_artifacts,
+    };
+    let items: Vec<_> = [
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="3" height="5"><rect width="3" height="5" fill="blue"/></svg>"#,
+        "<invalid",
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="7" height="1"/>"#,
+    ].into_iter().cycle().take(17).map(|svg| SvgArtifact::new(
+        SvgSourceName::new("batch.svg").expect("name"),
+        SvgMarkup::new(svg).expect("nonempty"), None, None
+    )).collect();
+    let cfg = SvgRenderCfg::new().with_scale(2.0);
+    let results: Vec<_> = items.iter().map(|x| render_svg_artifact(x, cfg)).collect();
+    assert!(results[0].is_ok() && results[1].is_err() && results[2].is_ok());
+    for n in [0, 1, 3, 4, 17] {
+        assert_eq!(render_svg_artifacts(&items[..n], cfg), results[..n]);
+    }
+}

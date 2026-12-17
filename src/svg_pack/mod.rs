@@ -687,62 +687,70 @@ pub fn build_svg_pack_from_manifest(
     let mut lookup = Vec::with_capacity(assets.len());
     let mut blocks = Vec::new();
     let mut compressed_blocks = Vec::new();
-    let mut next_asset_id = 0u32;
+    crate::pack_format::for_each_block(
+        &assets,
+        cfg.block_size,
+        |block_id, chunk| {
+            let mut entries = Vec::with_capacity(chunk.len());
+            let mut raw = Vec::new();
+            encode_u16(checked_u16(chunk.len(), "svg block length")?, &mut raw);
+            encode_u16(0, &mut raw);
 
-    for (block_id, chunk) in assets.chunks(cfg.block_size).enumerate() {
-        let mut raw = Vec::new();
-        encode_u16(checked_u16(chunk.len(), "svg block length")?, &mut raw);
-        encode_u16(0, &mut raw);
+            let meta_start = raw.len();
+            raw.resize(meta_start + chunk.len() * size_of::<RawDecodedSvgMeta>(), 0);
 
-        let meta_start = raw.len();
-        raw.resize(meta_start + chunk.len() * size_of::<RawDecodedSvgMeta>(), 0);
+            let mut metas = Vec::with_capacity(chunk.len());
+            let payload_base = raw.len();
+            for (slot, asset) in chunk.iter().enumerate() {
+                let asset_id = checked_u32(block_id * cfg.block_size + slot, "asset id")?;
+                let encoded = encode_packed_svg_asset(asset)?;
+                let payload_offset = checked_u32(raw.len() - payload_base, "svg payload offset")?;
+                let payload_len = checked_u32(encoded.len(), "svg payload length")?;
+                raw.extend_from_slice(&encoded);
+                metas.push((asset_id, payload_offset, payload_len));
+                entries.push(SvgPackLookupEntry {
+                    key_hash: hash_svg_key(&asset.key),
+                    key_guard: hash_svg_key_guard(&asset.key),
+                    asset_id,
+                    block_id: checked_u32(block_id, "svg block id")?,
+                    slot_in_block: checked_u8(metas.len() - 1, "svg slot index")?,
+                    flags: 0,
+                });
+            }
 
-        let mut metas = Vec::with_capacity(chunk.len());
-        let payload_base = raw.len();
-        for asset in chunk {
-            let encoded = encode_packed_svg_asset(asset)?;
-            let payload_offset = checked_u32(raw.len() - payload_base, "svg payload offset")?;
-            let payload_len = checked_u32(encoded.len(), "svg payload length")?;
-            raw.extend_from_slice(&encoded);
-            metas.push((next_asset_id, payload_offset, payload_len));
-            lookup.push(SvgPackLookupEntry {
-                key_hash: hash_svg_key(&asset.key),
-                key_guard: hash_svg_key_guard(&asset.key),
-                asset_id: next_asset_id,
-                block_id: checked_u32(block_id, "svg block id")?,
-                slot_in_block: checked_u8(metas.len() - 1, "svg slot index")?,
+            for (index, meta) in metas.iter().enumerate() {
+                let offset = meta_start + index * size_of::<RawDecodedSvgMeta>();
+                let raw_meta = RawDecodedSvgMeta {
+                    asset_id: U32::new(meta.0),
+                    payload_offset: U32::new(meta.1),
+                    payload_len: U32::new(meta.2),
+                };
+                raw[offset..offset + size_of::<RawDecodedSvgMeta>()]
+                    .copy_from_slice(raw_meta.as_bytes());
+            }
+
+            if raw.len() > crate::MAX_PACK_BLOCK_BYTES {
+                return Err(SvgPackError::BlockTooLarge);
+            }
+            let compressed = compress(&raw);
+            let first_asset_id = metas.first().map_or(0, |meta| meta.0);
+            let block = SvgPackBlockEntry {
+                first_asset_id,
+                asset_count: checked_u8(chunk.len(), "svg count per block")?,
+                codec: SVG_PACK_CODEC_LZ4,
                 flags: 0,
-            });
-            next_asset_id += 1;
-        }
-
-        for (index, meta) in metas.iter().enumerate() {
-            let offset = meta_start + index * size_of::<RawDecodedSvgMeta>();
-            let raw_meta = RawDecodedSvgMeta {
-                asset_id: U32::new(meta.0),
-                payload_offset: U32::new(meta.1),
-                payload_len: U32::new(meta.2),
+                compressed_offset: 0,
+                compressed_len: checked_u32(compressed.len(), "compressed svg block length")?,
+                raw_len: checked_u32(raw.len(), "raw svg block length")?,
             };
-            raw[offset..offset + size_of::<RawDecodedSvgMeta>()]
-                .copy_from_slice(raw_meta.as_bytes());
-        }
-
-        if raw.len() > crate::MAX_PACK_BLOCK_BYTES {
-            return Err(SvgPackError::BlockTooLarge);
-        }
-        let compressed = compress(&raw);
-        let first_asset_id = metas.first().map_or(0, |meta| meta.0);
-        blocks.push(SvgPackBlockEntry {
-            first_asset_id,
-            asset_count: checked_u8(chunk.len(), "svg count per block")?,
-            codec: SVG_PACK_CODEC_LZ4,
-            flags: 0,
-            compressed_offset: 0,
-            compressed_len: checked_u32(compressed.len(), "compressed svg block length")?,
-            raw_len: checked_u32(raw.len(), "raw svg block length")?,
-        });
-        compressed_blocks.push(compressed);
-    }
+            Ok::<_, SvgPackError>((entries, block, compressed))
+        },
+        |(entries, block, compressed)| {
+            lookup.extend(entries);
+            blocks.push(block);
+            compressed_blocks.push(compressed);
+        },
+    )?;
 
     lookup.sort_by(|left, right| {
         left.key_hash

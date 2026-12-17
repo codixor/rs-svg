@@ -13,6 +13,37 @@ pub(crate) fn next_block_offset(end: &mut u64, length: u32) -> Result<u32, &'sta
     Ok(start)
 }
 
+// A small window bounds in-flight scratch space. Only the caller assigns
+// payload offsets, in input order, even if workers finish out of order.
+pub(crate) fn for_each_block<T: Sync, B: Send, E: Send>(
+    items: &[T],
+    size: usize,
+    encode: impl Fn(usize, &[T]) -> Result<B, E> + Sync,
+    mut append: impl FnMut(B),
+) -> Result<(), E> {
+    #[cfg(feature = "parallel")]
+    if items.len() > size {
+        use rayon::prelude::*;
+        // Pack block sizes have already been checked to fit u8.
+        const WINDOW: usize = 8;
+        for (window, items) in items.chunks(size * WINDOW).enumerate() {
+            let blocks: Vec<_> = items
+                .par_chunks(size)
+                .enumerate()
+                .map(|(i, chunk)| encode(window * WINDOW + i, chunk))
+                .collect();
+            for block in blocks {
+                append(block?);
+            }
+        }
+        return Ok(());
+    }
+    for (i, chunk) in items.chunks(size).enumerate() {
+        append(encode(i, chunk)?);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::next_block_offset;
