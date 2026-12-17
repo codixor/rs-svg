@@ -233,7 +233,7 @@ fn packed_icon_markup_normalizes_svg_attrs_and_preserves_loader_nodes() {
 
 #[test]
 fn invalid_xml_names_reject_the_whole_icon() {
-    let manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let manifest: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
     let invalid = rs_svg::IconAttrPair {
         name: "two names".into(),
         value: String::new(),
@@ -272,7 +272,7 @@ fn invalid_xml_names_reject_the_whole_icon() {
 
 #[test]
 fn packed_icon_xml_attributes_round_trip_whitespace_and_empty_values() {
-    let mut manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let mut manifest: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
     let icon = &mut manifest.icons[1];
     let value = "  a\t\r\n\"<&  ";
     icon.svg_attrs.insert("ariaLabel".into(), value.into());
@@ -294,7 +294,7 @@ fn packed_icon_xml_attributes_round_trip_whitespace_and_empty_values() {
 
 #[test]
 fn typed_pack_roundtrips_64_node_levels_and_rejects_the_65th() {
-    let mut manifest: IconManifest = serde_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let mut manifest: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
     let branch = |children| IconManifestNode {
         tag: "g".to_string(),
         attrs: serde_json::Map::new(),
@@ -552,4 +552,44 @@ fn mmap_runtime_from_opened_handle_resolves_real_asset_icon() {
     assert_eq!(runtime.cached_block_count(), 1);
 
     let _ = fs::remove_file(&path);
+}
+
+#[test]
+fn rs_json_preserves_public_maps_and_attribute_values() {
+    let mut manifest: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let attrs: &mut serde_json::Map<String, serde_json::Value> = &mut manifest.icons[0].svg_attrs;
+    attrs.insert(
+        "data-text".into(),
+        serde_json::Value::String("  أهلاً  ".into()),
+    );
+    attrs.insert(
+        "data-options".into(),
+        rs_json::from_str("[true,null,1.25]").unwrap(),
+    );
+    let pack = build_icon_pack_from_manifest(&manifest, IconPackBuildCfg::new()).unwrap();
+    let mut reader = IconPackRuntime::from_bytes(Arc::from(pack.bytes)).unwrap();
+    let glyph = reader
+        .resolve_glyph("close", IconGlyphVariant::Outlined)
+        .unwrap();
+    let value = |name: &str| {
+        glyph
+            .svg_attrs
+            .iter()
+            .find(|a| a.name == name)
+            .unwrap()
+            .value
+            .as_str()
+    };
+    assert_eq!(value("data-text"), "  أهلاً  ");
+    assert_eq!(value("data-options"), "[true,null,1.25]");
+}
+
+#[test]
+fn rejects_trailing_icon_document_without_echoing_input() {
+    let input = format!(r#"{SAMPLE_MANIFEST} {{"private":"hidden-value"}}"#);
+    let result = build_icon_pack_from_manifest_bytes(input.as_bytes(), IconPackBuildCfg::new());
+    let Err(IconPackError::ManifestJson(message)) = result else {
+        panic!("trailing document must be rejected");
+    };
+    assert!(!message.contains("hidden-value"));
 }

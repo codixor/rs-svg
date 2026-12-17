@@ -21,11 +21,11 @@ fn build_pack() -> IconPackArtifact {
 }
 
 fn parse_manifest() -> IconManifest {
-    serde_json::from_str(ASSET_MANIFEST).expect("asset manifest should parse")
+    rs_json::from_str(ASSET_MANIFEST).expect("asset manifest should parse")
 }
 
 fn bench_icon_pack_build(c: &mut Criterion) {
-    c.bench_function("icon_pack/parse_manifest_serde_json", |b| {
+    c.bench_function("icon_pack/parse_manifest_rs_json", |b| {
         b.iter(|| black_box(parse_manifest()));
     });
 

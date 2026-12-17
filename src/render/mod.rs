@@ -70,6 +70,24 @@ pub struct SvgRenderedImage {
     pub rgba: Vec<u8>,
 }
 
+/// Rasterize independent artifacts in input order. Each item retains its own
+/// result, including failures. The returned vector owns every RGBA buffer,
+/// so callers should chunk large collections according to their memory budget.
+#[cfg(feature = "parallel")]
+#[must_use]
+pub fn render_svg_artifacts(
+    sources: &[SvgArtifact],
+    cfg: SvgRenderCfg,
+) -> Vec<Result<SvgRenderedImage, SvgError>> {
+    use rayon::prelude::*;
+    let render = |source: &SvgArtifact| render_svg_artifact(source, cfg);
+    if sources.len() < 4 {
+        sources.iter().map(render).collect()
+    } else {
+        sources.par_iter().map(render).collect()
+    }
+}
+
 pub fn render_svg_artifact(
     source: &SvgArtifact,
     cfg: SvgRenderCfg,

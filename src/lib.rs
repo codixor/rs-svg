@@ -120,6 +120,8 @@ pub use presets::{
     SvgFlatishPreset, SvgGlassMorphPreset, SvgLiquidMorphPreset, SvgNeumorphicShadowPreset,
     SvgNeumorphismKind, SvgSkeuomorphPreset,
 };
+#[cfg(all(feature = "render", feature = "parallel"))]
+pub use render::render_svg_artifacts;
 #[cfg(feature = "render")]
 pub use render::{
     SvgFontDatabase, SvgRenderCfg, SvgRenderColor, SvgRenderedImage, render_svg_artifact,

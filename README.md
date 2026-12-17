@@ -18,6 +18,7 @@ The `render` feature uses system fonts by default. For reproducible labels, load
 
 | Feature | Capability |
 | --- | --- |
+| `parallel` | Encode independent asset and icon blocks with Rayon. Combine with `render` for batch rasterization |
 | `icon-pack` | Build, load and render custom icon packs |
 | `icons-outlined`, `icons-filled`, `icons-twotone`, `icons-loader` | Embed only the selected families. Each enables `icon-pack` |
 | `icons` | Embed all four built-in families |
@@ -26,6 +27,22 @@ The `render` feature uses system fonts by default. For reproducible labels, load
 | `render` | Rasterize a document and export pixels or PNG with `resvg` |
 
 To keep the complete icon catalog when upgrading from 0.1, run `cargo add rs-svg@0.2 --features icons`. For a smaller bundle, select individual families, for example `cargo add rs-svg@0.2 --features icons-outlined,icons-loader`. Select `icon-pack` alone when supplying your own manifest. The registry archive includes the source manifest for feature-enabled builds.
+
+The `parallel` feature is off by default and selects no icon family. Both the
+build script and runtime packers commit compressed blocks in manifest sort
+order, with at most eight blocks in flight. With `parallel,render`, call
+`render_svg_artifacts(&artifacts, cfg)` to get one image or error per input in
+order. Fewer than four images run serially. Split large jobs into batches
+because the output vector retains all RGBA buffers. Use `RAYON_NUM_THREADS`
+to cap workers.
+
+### JSON compatibility
+
+Both packers and the build script use `rs-json` for JSON input and output.
+The default library graph no longer needs `serde_json`. With `icon-pack`,
+the existing public `serde_json::Map<String, serde_json::Value>` fields stay
+source-compatible. Attribute strings stay literal, while other attribute values
+are encoded with `rs-json`. Criterion can still pull in `serde_json` for benches.
 
 ## Examples
 
@@ -42,6 +59,8 @@ attach page/surah/ayah metadata, SHA proof, and namespace-leak validation before
 packing assets into an LZ4-blocked `.bin` with runtime lookup by stable key.
 
 ## Benchmarks
+
+Run `cargo bench --features parallel,render,icon-pack --bench parallel` for one-worker versus pool icon packing and serial versus batch rasterization.
 
 `rs-svg` keeps a small Criterion bench lane for the icon-pack path:
 

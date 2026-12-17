@@ -32,6 +32,7 @@ jobs:
       - run: cargo nextest run --locked --workspace --all-features
       - run: cargo nextest run --locked --workspace --no-default-features
       - run: cargo check --locked --no-default-features --features usvg-adapter
+      - run: cargo test --locked --features parallel --test parallel
       - name: Verify the icon manifest matches its source assets
         run: |
           python3 tools/generate_icon_manifest.py
@@ -40,7 +41,7 @@ jobs:
         shell: bash
         run: |
           pkg=$(cargo pkgid --package rs-svg)
-          for features in default none icon-pack icons-outlined icons-filled icons-twotone icons-loader icons-outlined,icons-loader icons; do
+          for features in default none icon-pack icons-outlined icons-filled icons-twotone icons-loader icons-outlined,icons-loader icons icons,parallel; do
             case "$features" in
               default) args=() ;;
               none) args=(--no-default-features) ;;
@@ -52,6 +53,11 @@ jobs:
               default|none|icon-pack) test ! -e "$out_dir/builtin_icon_pack.bin" ;;
               *) test -s "$out_dir/builtin_icon_pack.bin" ;;
             esac
+            if [[ "$features" == icons ]]; then
+              cp "$out_dir/builtin_icon_pack.bin" "$RUNNER_TEMP/serial-icons.bin"
+            elif [[ "$features" == icons,parallel ]]; then
+              cmp "$RUNNER_TEMP/serial-icons.bin" "$out_dir/builtin_icon_pack.bin"
+            fi
             RS_SVG_TEST_ICON_FEATURES="$features" cargo test --locked "${args[@]}" --test icon_families
           done
           cargo test --locked --no-default-features --features icon-pack --test icon_pack
