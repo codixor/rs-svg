@@ -106,7 +106,7 @@ pub fn render_svg_artifact_with_fonts(
     Ok(SvgRenderedImage {
         width,
         height,
-        rgba: pixmap.data().to_vec(),
+        rgba: pixmap.take(),
     })
 }
 

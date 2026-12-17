@@ -173,7 +173,8 @@ pub(super) fn generate() -> Result<(), Box<dyn std::error::Error>> {
 #[allow(clippy::too_many_lines)]
 fn build_icon_pack_from_manifest_bytes(manifest_bytes: &[u8]) -> Result<Vec<u8>, String> {
     let manifest: IconManifest =
-        rs_json::from_slice(manifest_bytes).map_err(|error| error.to_string())?;
+        rs_json::from_slice_with_limits(manifest_bytes, pack_format::manifest_limits())
+            .map_err(|error| error.to_string())?;
     if manifest.version != 1 {
         return Err(format!(
             "unsupported icon manifest version {}",
@@ -198,6 +199,13 @@ fn build_icon_pack_from_manifest_bytes(manifest_bytes: &[u8]) -> Result<Vec<u8>,
             .cmp(&right.name)
             .then_with(|| left.variant.as_u8().cmp(&right.variant.as_u8()))
     });
+
+    if glyphs
+        .windows(2)
+        .any(|pair| pair[0].name == pair[1].name && pair[0].variant == pair[1].variant)
+    {
+        return Err("duplicate icon name and variant".into());
+    }
 
     let mut lookup = Vec::with_capacity(glyphs.len());
     let mut blocks = Vec::new();
@@ -241,6 +249,9 @@ fn build_icon_pack_from_manifest_bytes(manifest_bytes: &[u8]) -> Result<Vec<u8>,
                 write_u32_into(meta.2, &mut raw[offset + 8..offset + 12]);
             }
 
+            if raw.len() > pack_format::MAX_PACK_BLOCK_BYTES {
+                return Err("icon block exceeds 16 MiB".into());
+            }
             let compressed = compress(&raw);
             let first_icon_id = metas.first().map_or(0, |meta| meta.0);
             let block = IconPackBlockEntry {
@@ -313,6 +324,9 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
         let svg_attrs = map_to_attr_pairs(&value.svg_attrs)?;
         let mut layers = Vec::with_capacity(value.layers.len());
         for layer in &value.layers {
+            if !layer.paths.is_empty() && !layer.nodes.is_empty() {
+                return Err("a layer cannot contain both paths and nodes".into());
+            }
             let data = if layer.paths.is_empty() {
                 let mut nodes = Vec::with_capacity(layer.nodes.len());
                 for node in &layer.nodes {

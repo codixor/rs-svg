@@ -108,3 +108,16 @@ fn batch_rasterization_keeps_pixels_and_parse_errors_in_place() {
         assert_eq!(render_svg_artifacts(&items[..n], cfg), results[..n]);
     }
 }
+
+#[test]
+fn rendering_preserves_premultiplied_translucent_and_opaque_pixels() {
+    use rs_svg::{SvgArtifact, SvgMarkup, SvgSourceName, render_svg_artifact};
+    let source=SvgArtifact::new(SvgSourceName::new("alpha.svg").unwrap(),
+        SvgMarkup::new(r#"<svg xmlns="http://www.w3.org/2000/svg" width="3" height="1"><rect width="1" height="1" fill="red" fill-opacity=".5"/><rect x="1" width="1" height="1" fill="blue"/></svg>"#).unwrap(),None,None);
+    let image = render_svg_artifact(&source, SvgRenderCfg::new()).unwrap();
+    assert_eq!(image.rgba, [128, 0, 0, 128, 0, 0, 255, 255, 0, 0, 0, 0]);
+    #[cfg(feature = "parallel")]
+    for output in rs_svg::render_svg_artifacts(&vec![source; 4], SvgRenderCfg::new()) {
+        assert_eq!(output.unwrap(), image);
+    }
+}

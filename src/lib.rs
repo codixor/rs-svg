@@ -27,7 +27,7 @@
     clippy::wildcard_imports
 )]
 
-const MAX_PACK_BLOCK_BYTES: usize = 16 * 1024 * 1024;
+use pack_format::MAX_PACK_BLOCK_BYTES;
 
 pub mod animation;
 pub mod artifact;

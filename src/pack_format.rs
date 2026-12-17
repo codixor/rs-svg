@@ -1,3 +1,15 @@
+pub(crate) const MAX_PACK_BLOCK_BYTES: usize = 16 * 1024 * 1024;
+
+// A manifest can span multiple blocks. Each token must fit in a single block.
+// Count JSON escapes at their encoded length and keep rs-json's depth bound.
+pub(crate) fn manifest_limits() -> rs_json::Limits {
+    rs_json::Limits {
+        max_document_bytes: 64 * 1024 * 1024,
+        max_token_bytes: MAX_PACK_BLOCK_BYTES,
+        ..rs_json::Limits::default()
+    }
+}
+
 #[cfg(feature = "icon-pack")]
 pub(crate) fn check_icon_node_depth(depth: usize) -> Result<(), &'static str> {
     if depth >= 64 {
@@ -47,6 +59,14 @@ pub(crate) fn for_each_block<T: Sync, B: Send, E: Send>(
 #[cfg(test)]
 mod tests {
     use super::next_block_offset;
+
+    #[test]
+    fn manifest_can_span_blocks_but_retains_finite_token_and_document_budgets() {
+        let limits = super::manifest_limits();
+        assert_eq!(limits.max_token_bytes, 16 * 1024 * 1024);
+        assert_eq!(limits.max_document_bytes, 64 * 1024 * 1024);
+        assert_eq!(limits.max_depth, rs_json::Limits::default().max_depth);
+    }
 
     #[test]
     fn block_starts_must_fit_the_pack_index() {

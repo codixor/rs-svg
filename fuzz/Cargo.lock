@@ -396,9 +396,9 @@ dependencies = [
 
 [[package]]
 name = "rs-mmap"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2133540ef9e81962c62055eeb729b98972c59cf30200b4d0eef9ff661a52ff3"
+checksum = "e1d9dcf7622bb1c2ee4b2a65c15877821493da61b5fa42e2b13fddcbf88118d4"
 dependencies = [
  "bytemuck",
  "libc",
