@@ -666,8 +666,9 @@ pub fn build_svg_pack_from_manifest_bytes(
     manifest_bytes: &[u8],
     cfg: SvgPackBuildCfg,
 ) -> Result<SvgPackArtifact, SvgPackError> {
-    let manifest: SvgPackManifest = rs_json::from_slice(manifest_bytes)
-        .map_err(|error| SvgPackError::ManifestJson(error.to_string()))?;
+    let manifest: SvgPackManifest =
+        rs_json::from_slice_with_limits(manifest_bytes, crate::pack_format::manifest_limits())
+            .map_err(|error| SvgPackError::ManifestJson(error.to_string()))?;
     build_svg_pack_from_manifest(&manifest, cfg)
 }
 
@@ -930,7 +931,15 @@ fn encode_packed_svg_asset(asset: &PackedSvgAsset) -> Result<Vec<u8>, SvgPackErr
 }
 
 fn decode_packed_svg_asset(bytes: &[u8]) -> Result<PackedSvgAsset, SvgPackError> {
-    rs_json::from_slice(bytes).map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
+    rs_json::from_slice_with_limits(
+        bytes,
+        rs_json::Limits {
+            max_document_bytes: crate::MAX_PACK_BLOCK_BYTES as u64,
+            max_token_bytes: crate::MAX_PACK_BLOCK_BYTES,
+            ..rs_json::Limits::default()
+        },
+    )
+    .map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
 }
 
 fn hash_svg_key(key: &str) -> u64 {

@@ -593,3 +593,66 @@ fn rejects_trailing_icon_document_without_echoing_input() {
     };
     assert!(!message.contains("hidden-value"));
 }
+
+#[test]
+fn mixed_layers_and_duplicate_normalized_keys_are_rejected() {
+    let mut manifest: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let nodes = manifest.icons[1].layers[0].nodes.clone();
+    manifest.icons[0].layers[0].nodes = nodes;
+    assert!(matches!(
+        build_icon_pack_from_manifest(&manifest, IconPackBuildCfg::new()),
+        Err(IconPackError::InvalidManifest(_))
+    ));
+    let dup = COLLISION_MANIFEST.replace("\"beta\"", "\"alpha\"");
+    // Normalize the second variant before comparing the lookup keys.
+    let last = dup.rfind("\"outlined\"").unwrap();
+    let mut normalized = dup.clone();
+    normalized.replace_range(last..last + 10, "\" outlined \"");
+    for bytes in [dup.as_bytes(), normalized.as_bytes()] {
+        assert!(matches!(
+            build_icon_pack_from_manifest_bytes(bytes, IconPackBuildCfg::new().with_block_size(1)),
+            Err(IconPackError::InvalidManifest(_))
+        ));
+    }
+    let mut distinct: IconManifest = rs_json::from_str(&dup).unwrap();
+    distinct.icons[1].variant = "filled".into();
+    assert!(build_icon_pack_from_manifest(&distinct, IconPackBuildCfg::new()).is_ok());
+}
+
+#[test]
+fn normalized_and_generated_attributes_must_be_unique_on_each_element() {
+    let m: IconManifest = rs_json::from_str(SAMPLE_MANIFEST).unwrap();
+    let attr = |name: &str| rs_svg::IconAttrPair {
+        name: name.into(),
+        value: "x".into(),
+    };
+    let assert_duplicate = |glyph: &rs_svg::PackedIconGlyph| {
+        assert!(matches!(
+            try_render_packed_icon_markup(glyph, IconGlyphMarkupCfg::new().with_xmlns(true)),
+            Err(IconPackError::InvalidGlyph(_))
+        ));
+    };
+    let mut root = rs_svg::PackedIconGlyph::try_from(&m.icons[0]).unwrap();
+    for key in ["viewBox", "xmlns", "xmlns:xlink"] {
+        root.svg_attrs.push(attr(key));
+        assert_duplicate(&root);
+        root.svg_attrs.pop();
+    }
+    root.svg_attrs
+        .extend([attr("ariaLabel"), attr("aria-label")]);
+    assert_duplicate(&root);
+    root.svg_attrs.clear();
+    let IconLayerData::Paths(paths) = &mut root.layers[0].data else {
+        panic!()
+    };
+    paths[0].attrs.push(attr("stroke-width"));
+    assert_duplicate(&root);
+    let mut nested = rs_svg::PackedIconGlyph::try_from(&m.icons[1]).unwrap();
+    let IconLayerData::Nodes(nodes) = &mut nested.layers[0].data else {
+        panic!()
+    };
+    let mut child = nodes[0].clone();
+    child.attrs.extend([attr("class"), attr("className")]);
+    nodes[0].children.push(child);
+    assert_duplicate(&nested);
+}

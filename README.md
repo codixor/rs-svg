@@ -38,6 +38,15 @@ to cap workers.
 
 ### JSON compatibility
 
+JSON manifests may span multiple blocks. They accept up to 64 MiB per document
+and 16 MiB per encoded token, including escape sequences. Each decoded pack
+block, including metadata, must still fit within 16 MiB. Asset readers use
+that block budget so existing large SVG strings remain readable.
+
+Icon names must be unique within each variant. Use separate layers for paths
+and nodes. Attribute names must remain unique after SVG alias normalization
+and must not duplicate generated attributes such as a path's `d`.
+
 Both packers and the build script use `rs-json` for JSON input and output.
 The default library graph no longer needs `serde_json`. With `icon-pack`,
 the existing public `serde_json::Map<String, serde_json::Value>` fields stay

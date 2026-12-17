@@ -359,7 +359,12 @@ pub fn try_render_packed_icon_markup(
         push_attribute(&mut out, "focusable", "false");
     }
 
-    push_icon_attrs(&mut out, &glyph.svg_attrs)?;
+    let reserved: &[&str] = if cfg.include_xmlns {
+        &["viewBox", "xmlns", "xmlns:xlink"]
+    } else {
+        &["viewBox"]
+    };
+    push_icon_attrs(&mut out, &glyph.svg_attrs, reserved)?;
 
     out.push('>');
     for layer in &glyph.layers {
@@ -844,8 +849,9 @@ pub fn build_icon_pack_from_manifest_bytes(
     manifest_bytes: &[u8],
     cfg: IconPackBuildCfg,
 ) -> Result<IconPackArtifact, IconPackError> {
-    let manifest: IconManifest = rs_json::from_slice(manifest_bytes)
-        .map_err(|error| IconPackError::ManifestJson(error.to_string()))?;
+    let manifest: IconManifest =
+        rs_json::from_slice_with_limits(manifest_bytes, crate::pack_format::manifest_limits())
+            .map_err(|error| IconPackError::ManifestJson(error.to_string()))?;
     build_icon_pack_from_manifest(&manifest, cfg)
 }
 
@@ -870,6 +876,15 @@ pub fn build_icon_pack_from_manifest(
             .cmp(&right.name)
             .then_with(|| left.variant.as_u8().cmp(&right.variant.as_u8()))
     });
+
+    if glyphs
+        .windows(2)
+        .any(|pair| pair[0].name == pair[1].name && pair[0].variant == pair[1].variant)
+    {
+        return Err(IconPackError::InvalidManifest(
+            "duplicate icon name and variant",
+        ));
+    }
 
     let mut lookup = Vec::with_capacity(glyphs.len());
     let mut blocks = Vec::new();
@@ -1061,6 +1076,11 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
         let svg_attrs = map_to_attr_pairs(&value.svg_attrs)?;
         let mut layers = SmallVec::<[PackedIconLayer; 2]>::new();
         for layer in &value.layers {
+            if !layer.paths.is_empty() && !layer.nodes.is_empty() {
+                return Err(IconPackError::InvalidManifest(
+                    "a layer cannot contain both paths and nodes",
+                ));
+            }
             let data = if !layer.paths.is_empty() {
                 let mut paths = SmallVec::<[IconPathArtifact; 4]>::new();
                 for path in &layer.paths {
@@ -1114,12 +1134,22 @@ fn compare_lookup_key(entry: &IconPackLookupEntry, name_hash: u64, variant: u8) 
         .then_with(|| entry.variant.cmp(&variant))
 }
 
-fn push_icon_attrs(out: &mut String, attrs: &[IconAttrPair]) -> Result<(), IconPackError> {
+fn push_icon_attrs(
+    out: &mut String,
+    attrs: &[IconAttrPair],
+    reserved: &[&str],
+) -> Result<(), IconPackError> {
+    let mut emitted = std::collections::BTreeSet::new();
     for attr in attrs {
         let name = normalize_svg_attr_name(&attr.name);
         if !is_qname(name) {
             return Err(IconPackError::InvalidGlyph(
                 "invalid XML attribute name".into(),
+            ));
+        }
+        if reserved.contains(&name) || !emitted.insert(name) {
+            return Err(IconPackError::InvalidGlyph(
+                "duplicate XML attribute".into(),
             ));
         }
         push_attribute(out, name, &attr.value);
@@ -1147,7 +1177,7 @@ fn render_packed_icon_layer(
             for path in paths {
                 out.push_str("<path");
                 push_attribute(out, "d", path.d.as_str());
-                push_icon_attrs(out, &path.attrs)?;
+                push_icon_attrs(out, &path.attrs, &["d"])?;
                 out.push_str("/>");
             }
         }
@@ -1172,7 +1202,7 @@ fn render_packed_icon_node(node: &IconNodeArtifact, out: &mut String) -> Result<
     }
     out.push('<');
     out.push_str(node.tag.as_str());
-    push_icon_attrs(out, &node.attrs)?;
+    push_icon_attrs(out, &node.attrs, &[])?;
     let has_text = node.text.as_ref().is_some_and(|text| !text.is_empty());
     let has_children = !node.children.is_empty();
     if !has_text && !has_children {
