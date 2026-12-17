@@ -21,8 +21,8 @@ path = "src/lib.rs"
 rayon = { version = "1.12", optional = true }
 lz4_flex = { version = "0.14.2", optional = true }
 rapidhash = { version = "4.5.1", optional = true }
-serde = { version = "1.0.229", default-features = false, features = ["derive", "std"], optional = true }
-serde_json = { version = "1.0.154", default-features = false, features = ["std"], optional = true }
+serde = { version = "1.0.230", default-features = false, features = ["derive", "std"], optional = true }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"], optional = true }
 
 [dependencies]
 rayon = { version = "1.12", optional = true }
@@ -34,8 +34,8 @@ thiserror = "2.0.21"
 base64 = "0.23.1"
 flate2 = "1.1.11"
 rs-html = "0.4.1"
-serde = { version = "1.0.229", default-features = false, features = ["derive", "std"] }
-serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
+serde = { version = "1.0.230", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 lz4_flex = "0.14.2"
 rapidhash = "4.5.1"
 sha2 = "0.11.3"
