@@ -666,7 +666,7 @@ pub fn build_svg_pack_from_manifest_bytes(
     manifest_bytes: &[u8],
     cfg: SvgPackBuildCfg,
 ) -> Result<SvgPackArtifact, SvgPackError> {
-    let manifest: SvgPackManifest = serde_json::from_slice(manifest_bytes)
+    let manifest: SvgPackManifest = rs_json::from_slice(manifest_bytes)
         .map_err(|error| SvgPackError::ManifestJson(error.to_string()))?;
     build_svg_pack_from_manifest(&manifest, cfg)
 }
@@ -926,11 +926,11 @@ fn validate_quran_namespaces(asset: &SvgPackManifestAsset) -> Result<(), SvgPack
 }
 
 fn encode_packed_svg_asset(asset: &PackedSvgAsset) -> Result<Vec<u8>, SvgPackError> {
-    serde_json::to_vec(asset).map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
+    rs_json::to_vec(asset).map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
 }
 
 fn decode_packed_svg_asset(bytes: &[u8]) -> Result<PackedSvgAsset, SvgPackError> {
-    serde_json::from_slice(bytes).map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
+    rs_json::from_slice(bytes).map_err(|error| SvgPackError::InvalidAsset(error.to_string()))
 }
 
 fn hash_svg_key(key: &str) -> u64 {

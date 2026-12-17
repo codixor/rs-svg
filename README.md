@@ -36,6 +36,14 @@ order. Fewer than four images run serially. Split large jobs into batches
 because the output vector retains all RGBA buffers. Use `RAYON_NUM_THREADS`
 to cap workers.
 
+### JSON compatibility
+
+Both packers and the build script use `rs-json` for JSON input and output.
+The default library graph no longer needs `serde_json`. With `icon-pack`,
+the existing public `serde_json::Map<String, serde_json::Value>` fields stay
+source-compatible. Attribute strings stay literal, while other attribute values
+are encoded with `rs-json`. Criterion can still pull in `serde_json` for benches.
+
 ## Examples
 
 Small runnable examples are available for the icon pack/runtime path:

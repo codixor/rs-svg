@@ -8,11 +8,11 @@ fn assets_keep_offsets_and_ids_across_windows_and_partial_blocks() {
         .rev()
         .map(|i| {
             let content = format!("<svg><title>{i}</title></svg>");
-            serde_json::json!({"key":format!("item-{i}"),"content":content,
+            rs_json::json!({"key":format!("item-{i}"),"content":content,
                            "bytes":content.len(),"sha256":svg_sha256_hex(&content)})
         })
         .collect();
-    let json = serde_json::to_vec(&serde_json::json!({
+    let json = rs_json::to_vec(&rs_json::json!({
         "schema":"rs-svg.svg_pack.v1","pack_id":"test",
         "stats":{"asset_count":assets.len()}, "assets":assets
     }))

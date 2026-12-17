@@ -33,7 +33,7 @@ struct IconManifestIcon {
     #[serde(default)]
     height: Option<f32>,
     #[serde(default, rename = "svgAttrs")]
-    svg_attrs: serde_json::Map<String, serde_json::Value>,
+    svg_attrs: rs_json::JsonMap,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -49,14 +49,14 @@ struct IconManifestLayer {
 struct IconManifestPath {
     d: String,
     #[serde(flatten)]
-    attrs: serde_json::Map<String, serde_json::Value>,
+    attrs: rs_json::JsonMap,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 struct IconManifestNode {
     tag: String,
     #[serde(default)]
-    attrs: serde_json::Map<String, serde_json::Value>,
+    attrs: rs_json::JsonMap,
     #[serde(default)]
     children: Vec<IconManifestNode>,
     #[serde(default)]
@@ -173,7 +173,7 @@ pub(super) fn generate() -> Result<(), Box<dyn std::error::Error>> {
 #[allow(clippy::too_many_lines)]
 fn build_icon_pack_from_manifest_bytes(manifest_bytes: &[u8]) -> Result<Vec<u8>, String> {
     let manifest: IconManifest =
-        serde_json::from_slice(manifest_bytes).map_err(|error| error.to_string())?;
+        rs_json::from_slice(manifest_bytes).map_err(|error| error.to_string())?;
     if manifest.version != 1 {
         return Err(format!(
             "unsupported icon manifest version {}",
@@ -310,7 +310,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
 
     fn try_from(value: &IconManifestIcon) -> Result<Self, Self::Error> {
         let variant = IconGlyphVariant::from_manifest(&value.variant)?;
-        let svg_attrs = map_to_attr_pairs(&value.svg_attrs);
+        let svg_attrs = map_to_attr_pairs(&value.svg_attrs)?;
         let mut layers = Vec::with_capacity(value.layers.len());
         for layer in &value.layers {
             let data = if layer.paths.is_empty() {
@@ -324,7 +324,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
                 for path in &layer.paths {
                     paths.push(IconPathArtifact {
                         d: path.d.clone(),
-                        attrs: map_to_attr_pairs(&path.attrs),
+                        attrs: map_to_attr_pairs(&path.attrs)?,
                     });
                 }
                 IconLayerData::Paths(paths)
@@ -355,32 +355,27 @@ fn convert_node(node: &IconManifestNode, depth: usize) -> Result<IconNodeArtifac
     }
     Ok(IconNodeArtifact {
         tag: node.tag.clone(),
-        attrs: map_to_attr_pairs(&node.attrs),
+        attrs: map_to_attr_pairs(&node.attrs)?,
         children,
         text: node.text.clone(),
     })
 }
 
-fn map_to_attr_pairs(map: &serde_json::Map<String, serde_json::Value>) -> Vec<IconAttrPair> {
-    let mut attrs = map
-        .iter()
-        .map(|(name, value)| IconAttrPair {
+fn map_to_attr_pairs(map: &rs_json::JsonMap) -> Result<Vec<IconAttrPair>, String> {
+    let mut attrs = Vec::with_capacity(map.len());
+    for (name, value) in map {
+        // Strings are literal SVG attribute values, without JSON quoting.
+        let value = match value {
+            rs_json::JsonValue::String(text) => text.clone(),
+            other => rs_json::to_string(other).map_err(|error| error.to_string())?,
+        };
+        attrs.push(IconAttrPair {
             name: name.clone(),
-            value: json_value_to_string(value),
-        })
-        .collect::<Vec<_>>();
-    attrs.sort_by(|left, right| left.name.cmp(&right.name));
-    attrs
-}
-
-fn json_value_to_string(value: &serde_json::Value) -> String {
-    match value {
-        serde_json::Value::Null => "null".to_string(),
-        serde_json::Value::Bool(value) => value.to_string(),
-        serde_json::Value::Number(value) => value.to_string(),
-        serde_json::Value::String(value) => value.clone(),
-        other => other.to_string(),
+            value,
+        });
     }
+    attrs.sort_by(|left, right| left.name.cmp(&right.name));
+    Ok(attrs)
 }
 
 fn hash_icon_name(name: &str) -> u64 {

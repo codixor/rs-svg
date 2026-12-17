@@ -844,7 +844,7 @@ pub fn build_icon_pack_from_manifest_bytes(
     manifest_bytes: &[u8],
     cfg: IconPackBuildCfg,
 ) -> Result<IconPackArtifact, IconPackError> {
-    let manifest: IconManifest = serde_json::from_slice(manifest_bytes)
+    let manifest: IconManifest = rs_json::from_slice(manifest_bytes)
         .map_err(|error| IconPackError::ManifestJson(error.to_string()))?;
     build_icon_pack_from_manifest(&manifest, cfg)
 }
@@ -1058,7 +1058,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
 
     fn try_from(value: &IconManifestIcon) -> Result<Self, Self::Error> {
         let variant = IconGlyphVariant::from_manifest(&value.variant)?;
-        let svg_attrs = map_to_attr_pairs(&value.svg_attrs);
+        let svg_attrs = map_to_attr_pairs(&value.svg_attrs)?;
         let mut layers = SmallVec::<[PackedIconLayer; 2]>::new();
         for layer in &value.layers {
             let data = if !layer.paths.is_empty() {
@@ -1066,7 +1066,7 @@ impl TryFrom<&IconManifestIcon> for PackedIconGlyph {
                 for path in &layer.paths {
                     paths.push(IconPathArtifact {
                         d: path.d.clone(),
-                        attrs: map_to_attr_pairs(&path.attrs),
+                        attrs: map_to_attr_pairs(&path.attrs)?,
                     });
                 }
                 IconLayerData::Paths(paths)
@@ -1236,7 +1236,7 @@ fn convert_node(node: &IconManifestNode, depth: usize) -> Result<IconNodeArtifac
     }
     Ok(IconNodeArtifact {
         tag: node.tag.clone(),
-        attrs: map_to_attr_pairs(&node.attrs),
+        attrs: map_to_attr_pairs(&node.attrs)?,
         children,
         text: node.text.clone(),
     })
@@ -1244,26 +1244,22 @@ fn convert_node(node: &IconManifestNode, depth: usize) -> Result<IconNodeArtifac
 
 fn map_to_attr_pairs(
     map: &serde_json::Map<String, serde_json::Value>,
-) -> SmallVec<[IconAttrPair; 4]> {
-    let mut attrs = map
-        .iter()
-        .map(|(name, value)| IconAttrPair {
+) -> Result<SmallVec<[IconAttrPair; 4]>, IconPackError> {
+    let mut attrs = SmallVec::<[IconAttrPair; 4]>::with_capacity(map.len());
+    for (name, value) in map {
+        // Strings are literal SVG attribute values, without JSON quoting.
+        let value = match value {
+            serde_json::Value::String(text) => text.clone(),
+            other => rs_json::to_string(other)
+                .map_err(|error| IconPackError::ManifestJson(error.to_string()))?,
+        };
+        attrs.push(IconAttrPair {
             name: name.clone(),
-            value: json_value_to_string(value),
-        })
-        .collect::<Vec<_>>();
-    attrs.sort_by(|left, right| left.name.cmp(&right.name));
-    attrs.into_iter().collect()
-}
-
-fn json_value_to_string(value: &serde_json::Value) -> String {
-    match value {
-        serde_json::Value::Null => "null".to_string(),
-        serde_json::Value::Bool(value) => value.to_string(),
-        serde_json::Value::Number(value) => value.to_string(),
-        serde_json::Value::String(value) => value.clone(),
-        other => other.to_string(),
+            value,
+        });
     }
+    attrs.sort_by(|left, right| left.name.cmp(&right.name));
+    Ok(attrs)
 }
 
 fn encode_header(header: &IconPackHeader, out: &mut Vec<u8>) {

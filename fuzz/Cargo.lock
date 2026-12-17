@@ -360,6 +360,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "rs-format"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "21b298a077223c19e5e24bb8389966c8a8a593415e3cc73fbcd9756ac745637a"
+
+[[package]]
 name = "rs-html"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -371,6 +377,21 @@ dependencies = [
  "smallvec",
  "utf8-width",
  "zerocopy",
+]
+
+[[package]]
+name = "rs-json"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a05eea65aabb91fb7ed47031141ba7417dc5eb5e66c68efb34fa0409824f13a3"
+dependencies = [
+ "itoa",
+ "memchr",
+ "rs-format",
+ "serde",
+ "simdutf8",
+ "thiserror",
+ "zmij",
 ]
 
 [[package]]
@@ -400,6 +421,7 @@ dependencies = [
  "rapidhash",
  "roxmltree",
  "rs-html",
+ "rs-json",
  "rs-mmap",
  "serde",
  "serde_json",
@@ -490,6 +512,12 @@ name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
+
+[[package]]
+name = "simdutf8"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "simplecss"

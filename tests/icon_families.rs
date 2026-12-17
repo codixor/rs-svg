@@ -12,7 +12,7 @@ fn pack_contains_exactly_the_enabled_families() {
     };
 
     let manifest: IconManifest =
-        serde_json::from_str(include_str!("../assets/icon_manifest.json")).unwrap();
+        rs_json::from_str(include_str!("../assets/icon_manifest.json")).unwrap();
     let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/builtin_icon_pack.bin"));
     let pack = IconPackRuntime::from_bytes(bytes.as_slice().into()).unwrap();
     let mut expected = 0;
